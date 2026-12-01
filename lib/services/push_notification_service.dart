@@ -131,9 +131,11 @@ class PushNotificationService {
 
   Future<String?> getDeviceToken() async => await _messaging.getToken();
 
-  Future<void> updateFCMToken() async {
+  void listenForTokenRefresh(Future<void> Function(String newToken) onRefresh) {
     _messaging.onTokenRefresh.listen((newToken) {
-      // updateTokenOnServer(newToken);
+      onRefresh(newToken);
     });
   }
+
+  Future<void> updateFCMToken() async {}
 }
