@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:yimaru_app/models/active_ad.dart';
 import 'package:yimaru_app/models/app_update.dart';
 import 'package:yimaru_app/models/faq.dart';
 import 'package:yimaru_app/models/in_app_notification.dart';
@@ -1533,5 +1534,39 @@ class ApiService {
         'message': e.response?.data.toString(),
       };
     }
+  }
+
+  Future<ActiveAd?> getActiveAd({
+    required String language,
+    required String sessionId,
+  }) async {
+    final response = await _service.dio.get(
+      '$kBaseUrl/$kApiUrl/$kApiVersionUrl/ads/active',
+      queryParameters: {
+        'language': language,
+        'session_id': sessionId,
+      },
+    );
+    final data = response.data?['data'];
+    if (data == null) return null;
+    return ActiveAd.fromJson(Map<String, dynamic>.from(data as Map));
+  }
+
+  Future<void> recordAdEvent({
+    required int adId,
+    required String eventType,
+    required String platform,
+    required String exposureId,
+    required String sessionId,
+  }) async {
+    await _service.dio.post(
+      '$kBaseUrl/$kApiUrl/$kApiVersionUrl/ads/$adId/events',
+      data: {
+        'event_type': eventType,
+        'platform': platform,
+        'exposure_id': exposureId,
+        'session_id': sessionId,
+      },
+    );
   }
 }

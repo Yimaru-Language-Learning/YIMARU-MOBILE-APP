@@ -6,7 +6,10 @@ import 'package:yimaru_app/ui/common/enmus.dart';
 import 'package:yimaru_app/ui/common/translations/locale_keys.g.dart';
 import 'package:yimaru_app/ui/views/learn_program/learn_program_view.dart';
 import 'package:yimaru_app/ui/views/profile/profile_view.dart';
+import 'package:yimaru_app/models/active_ad.dart';
+import 'package:yimaru_app/ui/widgets/ad_banner.dart';
 import 'package:yimaru_app/ui/widgets/page_loading_indicator.dart';
+import 'package:yimaru_app/services/ads_service.dart';
 
 import '../../widgets/developer_mode.dart';
 import '../course/course_view.dart';
@@ -37,13 +40,22 @@ class HomeView extends StackedView<HomeViewModel> {
           : _buildScaffoldStack(viewModel);
 
   Widget _buildScaffoldStack(HomeViewModel viewModel) => Stack(
-        children: [_buildScaffold(viewModel), _buildLogoutState(viewModel)],
+        children: [
+          _buildScaffold(viewModel),
+          _buildLogoutState(viewModel),
+        ],
       );
 
   Widget _buildScaffold(HomeViewModel viewModel) => Scaffold(
         backgroundColor: AppColors.background,
         body: getViewForIndex(viewModel.currentPage),
-        bottomNavigationBar: _buildBottomNav(viewModel),
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _HomeAdBannerSlot(viewModel: viewModel),
+            _buildBottomNav(viewModel),
+          ],
+        ),
       );
 
   Widget _buildBottomNav(HomeViewModel viewModel) => SafeArea(
@@ -160,4 +172,52 @@ class HomeView extends StackedView<HomeViewModel> {
           : Container();
 
   Widget _buildDeveloperMode() => const DeveloperMode();
+}
+
+class _HomeAdBannerSlot extends StatefulWidget {
+  const _HomeAdBannerSlot({required this.viewModel});
+
+  final HomeViewModel viewModel;
+
+  @override
+  State<_HomeAdBannerSlot> createState() => _HomeAdBannerSlotState();
+}
+
+class _HomeAdBannerSlotState extends State<_HomeAdBannerSlot> {
+  ActiveAd? _activeAd;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadActiveAd());
+  }
+
+  Future<void> _loadActiveAd() async {
+    final ad = await widget.viewModel.getHomeAd();
+    if (!mounted || ad == null) return;
+    setState(() {
+      _activeAd = ad;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ad = _activeAd;
+    if (ad == null) return const SizedBox.shrink();
+
+    return AdBanner(
+      ad: ad,
+      onImpression: () => widget.viewModel.recordAdEvent(
+        ad,
+        AdEventType.impression,
+      ),
+      onTapCta: () => widget.viewModel.openAdTarget(ad),
+      onDismiss: () {
+        setState(() {
+          _activeAd = null;
+        });
+        widget.viewModel.recordAdEvent(ad, AdEventType.dismiss);
+      },
+    );
+  }
 }
