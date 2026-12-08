@@ -59,6 +59,10 @@ dependencies:
   flutter_local_notifications: ^22.0.1
   syncfusion_flutter_pdfviewer: ^33.2.15
   internet_connection_checker_plus: ^2.9.1+2
+  app_links: ^6.1.1
+  play_install_referrer: ^0.5.0
+  shared_preferences: ^2.5.5
+  uuid: ^4.5.2
   sign_in_with_apple: ^8.0.0
 
 dev_dependencies:
@@ -81,7 +85,32 @@ flutter:
   assets:
     - assets/icons/
     - assets/images/
+    - assets/images/mascot/
+    - assets/images/illustrations/
+    - assets/images/illustrations/lessons/
+    - assets/images/illustrations/modules/
+    - assets/images/illustrations/levels/
+    - assets/images/06-course-tab-and-exam-prep/
+    - assets/images/07-duolingo-english-test/
+    - assets/images/07-duolingo-english-test/lessons/
+    - assets/images/10-profile-and-settings/
+    - assets/images/08-ielts/
+    - assets/images/08-ielts/lessons/
+    - assets/images/09-english-for-professionals/
+    - assets/images/09-english-for-professionals/lessons/
+    - assets/images/subscription and progress/
     - assets/translations/
+    - assets/images/Yimaru-Icons-and-Illustrations/01-Icons/svg/
+    - assets/images/Yimaru-Icons-and-Illustrations/01-Icons/svg/actions/
+    - assets/images/Yimaru-Icons-and-Illustrations/01-Icons/svg/audio-and-media/
+    - assets/images/Yimaru-Icons-and-Illustrations/01-Icons/svg/learning-content/
+    - assets/images/Yimaru-Icons-and-Illustrations/01-Icons/svg/navigation/
+    - assets/images/Yimaru-Icons-and-Illustrations/01-Icons/svg/profile-and-settings/
+    - assets/images/Yimaru-Icons-and-Illustrations/01-Icons/svg/status-and-progress/
+    - assets/images/Yimaru-Icons-and-Illustrations/01-Icons/svg/tab-bar/
+    - assets/images/Yimaru-Icons-and-Illustrations/02-Illustrations/01-landing-page/
+    - assets/images/Yimaru-Icons-and-Illustrations/02-Illustrations/07-learn-level-speaking-practice/
+    - assets/images/Yimaru-Icons-and-Illustrations/02-Illustrations/14-brand-yimi-mascot/
   fonts:
     - family: Aeonik
       fonts:

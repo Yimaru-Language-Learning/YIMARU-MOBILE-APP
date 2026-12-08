@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:yimaru_app/models/active_ad.dart';
 import 'package:yimaru_app/models/app_update.dart';
 import 'package:yimaru_app/models/faq.dart';
 import 'package:yimaru_app/models/in_app_notification.dart';
@@ -1638,11 +1639,11 @@ class ApiService {
   Future<Map<String, dynamic>> iosCheckout(Map<String, dynamic> data,
       {CancelToken? cancelToken}) async {
     try {
-      Response response = await _service.dio.post(
-          '$kBaseUrl/$kApiUrl/$kApiVersionUrl/$kSubscriptionsUrl/$kIosCheckout',
-          data: {...data, 'delivery': 'verified_sms'},
-          cancelToken: cancelToken);
-
+      final response = await _service.dio.post(
+        '$kBaseUrl/$kApiUrl/$kApiVersionUrl/$kSubscriptionsUrl/$kIosCheckout',
+        data: {...data, 'delivery': 'verified_sms'},
+        cancelToken: cancelToken,
+      );
       if (response.statusCode == 200 &&
           response.data is Map &&
           response.data['data'] is Map &&
@@ -1651,16 +1652,115 @@ class ApiService {
           'status': ResponseStatus.success,
           'channel': response.data['data']['channel'],
         };
-      } else {
-        return {
-          'status': ResponseStatus.failure,
-        };
       }
-    } on DioException catch (e) {
+      return {'status': ResponseStatus.failure};
+    } on DioException catch (error) {
       return {
         'status': ResponseStatus.failure,
-        'statusCode': e.response?.statusCode,
+        'statusCode': error.response?.statusCode,
       };
     }
+  }
+
+  // Verify referral code
+  Future<Map<String, dynamic>> verifyReferralCode(String code) async {
+    try {
+      final cleanCode = code.trim().toUpperCase();
+      final response =
+          await _service.dio.get('$kBaseUrl/$kReferralVerifyUrl/$cleanCode');
+      if (response.statusCode == 200 && response.data != null) {
+        return {
+          'status': ResponseStatus.success,
+          'message': response.data['message'] ?? 'Code verified',
+          'data': response.data['data'] as Map<String, dynamic>?,
+        };
+      }
+      return {
+        'status': ResponseStatus.failure,
+        'message': response.data?['message'] ?? 'Invalid referral code',
+      };
+    } on DioException catch (error) {
+      final data = error.response?.data;
+      return {
+        'status': ResponseStatus.failure,
+        'message': data is Map && data['message'] != null
+            ? data['message']
+            : 'Invalid referral code',
+      };
+    } catch (_) {
+      return {
+        'status': ResponseStatus.failure,
+        'message': 'Unable to verify referral code',
+      };
+    }
+  }
+
+  // Attribute referral
+  Future<Map<String, dynamic>> attributeReferral(
+      Map<String, dynamic> data) async {
+    try {
+      final response = await _service.dio.post(
+        '$kBaseUrl/$kReferralAttributeUrl',
+        data: data,
+      );
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return {
+          'status': ResponseStatus.success,
+          'message': response.data['message'] ?? 'Attributed successfully',
+          'data': response.data['data'],
+        };
+      }
+      return {
+        'status': ResponseStatus.failure,
+        'message': response.data?['message'] ?? 'Attribution failed',
+      };
+    } on DioException catch (error) {
+      final data = error.response?.data;
+      return {
+        'status': ResponseStatus.failure,
+        'message': data is Map && data['message'] != null
+            ? data['message']
+            : 'Attribution failed',
+      };
+    } catch (_) {
+      return {
+        'status': ResponseStatus.failure,
+        'message': 'Attribution error',
+      };
+    }
+  }
+
+  Future<ActiveAd?> getActiveAd({
+    required String language,
+    required String sessionId,
+  }) async {
+    final response = await _service.dio.get(
+      '$kBaseUrl/$kApiUrl/$kApiVersionUrl/ads/active',
+      queryParameters: {
+        'language': language,
+        'session_id': sessionId,
+      },
+    );
+    final data = response.data?['data'];
+    if (data == null) return null;
+    return ActiveAd.fromJson(Map<String, dynamic>.from(data as Map));
+  }
+
+  Future<void> recordAdEvent({
+    required int adId,
+    required String eventType,
+    required String platform,
+    required String exposureId,
+    required String sessionId,
+  }) async {
+    await _service.dio.post(
+      '$kBaseUrl/$kApiUrl/$kApiVersionUrl/ads/$adId/events',
+      data: {
+        'event_type': eventType,
+        'platform': platform,
+        'exposure_id': exposureId,
+        'session_id': sessionId,
+      },
+    );
   }
 }

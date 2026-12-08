@@ -24,7 +24,8 @@ class DeveloperModeService with ListenableServiceMixin {
 
   Stream<bool> get statusStream => _statusController.stream;
 
-  bool get developerModeEnabled => _developerModeEnabled.value;
+  bool get developerModeEnabled =>
+      kDebugMode ? false : _developerModeEnabled.value;
 
   void _init() {
     listenToReactiveValues([_developerModeEnabled]);
@@ -45,7 +46,11 @@ class DeveloperModeService with ListenableServiceMixin {
   }
 
   Future<void> _check() async {
-    if (kDebugMode || _isDisposed) return;
+    if (_isDisposed) return;
+    if (kDebugMode) {
+      _developerModeEnabled.value = false;
+      return;
+    }
     try {
       final currentlyEnabled = await SafeDevice.isDevelopmentModeEnable;
 

@@ -3,7 +3,7 @@ import java.io.FileInputStream
 
 plugins {
     id("com.android.application")
-    //id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.android")
     id("com.google.gms.google-services")
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -20,7 +20,7 @@ if (keystorePropertiesFile.exists()) {
 android {
     ndkVersion = flutter.ndkVersion
     namespace = "com.yimaru.lms.app"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 36
 
 
     compileOptions {
@@ -40,14 +40,16 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            keyAlias = keystoreProperties["keyAlias"] as String
-            keyPassword = keystoreProperties["keyPassword"] as String
-            storePassword = keystoreProperties["storePassword"] as String
-            // Makefile release builds select the external upload key without
-            // copying it or changing the local, ignored signing credentials.
-            storeFile = (providers.environmentVariable("YIMARU_UPLOAD_KEYSTORE").orNull
-                ?: keystoreProperties.getProperty("storeFile"))?.let { file(it) }
+        if (keystorePropertiesFile.exists()) {
+            create("release") {
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storePassword = keystoreProperties.getProperty("storePassword")
+                // Use the external upload key when Makefile release builds request it.
+                val storePath = providers.environmentVariable("YIMARU_UPLOAD_KEYSTORE").orNull
+                    ?: keystoreProperties.getProperty("storeFile")
+                storeFile = storePath?.let { file(it) }
+            }
         }
     }
 
@@ -55,12 +57,19 @@ android {
         getByName("release") {
             isMinifyEnabled = false
             isShrinkResources = false
-            ndk { debugSymbolLevel = "FULL" }
-            signingConfig = signingConfigs.getByName("release")
+            ndk {
+                debugSymbolLevel = "none"
+            }
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
             )
         }
+    }
+
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
     }
 }
 

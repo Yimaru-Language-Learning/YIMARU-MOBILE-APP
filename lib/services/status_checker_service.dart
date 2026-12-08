@@ -30,6 +30,7 @@ class StatusCheckerService {
   }
 
   Future<bool> isRestricted() async {
+    if (kDebugMode) return false;
     await checkDeveloperMode();
     return _isDeveloperModeEnabled ?? false;
   }

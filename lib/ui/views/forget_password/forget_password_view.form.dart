@@ -1,5 +1,4 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// dart format width=80
 
 // **************************************************************************
 // StackedFormGenerator
@@ -231,13 +230,13 @@ extension ValueProperties on FormStateHelper {
 }
 
 extension Methods on FormStateHelper {
-  void setPasswordValidationMessage(String? validationMessage) =>
+  setPasswordValidationMessage(String? validationMessage) =>
       this.fieldsValidationMessages[PasswordValueKey] = validationMessage;
-  void setResetCodeValidationMessage(String? validationMessage) =>
+  setResetCodeValidationMessage(String? validationMessage) =>
       this.fieldsValidationMessages[ResetCodeValueKey] = validationMessage;
-  void setEmailValidationMessage(String? validationMessage) =>
+  setEmailValidationMessage(String? validationMessage) =>
       this.fieldsValidationMessages[EmailValueKey] = validationMessage;
-  void setConfirmPasswordValidationMessage(String? validationMessage) =>
+  setConfirmPasswordValidationMessage(String? validationMessage) =>
       this.fieldsValidationMessages[ConfirmPasswordValueKey] =
           validationMessage;
 
@@ -266,7 +265,7 @@ String? getValidationMessage(String key) {
   if (validatorForKey == null) return null;
 
   String? validationMessageForKey = validatorForKey(
-    _ForgetPasswordViewTextEditingControllers[key]?.text,
+    _ForgetPasswordViewTextEditingControllers[key]!.text,
   );
 
   return validationMessageForKey;

@@ -1,5 +1,4 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// dart format width=80
 
 // **************************************************************************
 // StackedFormGenerator
@@ -253,15 +252,15 @@ extension ValueProperties on FormStateHelper {
 }
 
 extension Methods on FormStateHelper {
-  void setOtpValidationMessage(String? validationMessage) =>
+  setOtpValidationMessage(String? validationMessage) =>
       this.fieldsValidationMessages[OtpValueKey] = validationMessage;
-  void setEmailValidationMessage(String? validationMessage) =>
+  setEmailValidationMessage(String? validationMessage) =>
       this.fieldsValidationMessages[EmailValueKey] = validationMessage;
-  void setPasswordValidationMessage(String? validationMessage) =>
+  setPasswordValidationMessage(String? validationMessage) =>
       this.fieldsValidationMessages[PasswordValueKey] = validationMessage;
-  void setPhoneNumberValidationMessage(String? validationMessage) =>
+  setPhoneNumberValidationMessage(String? validationMessage) =>
       this.fieldsValidationMessages[PhoneNumberValueKey] = validationMessage;
-  void setConfirmPasswordValidationMessage(String? validationMessage) =>
+  setConfirmPasswordValidationMessage(String? validationMessage) =>
       this.fieldsValidationMessages[ConfirmPasswordValueKey] =
           validationMessage;
 
@@ -292,7 +291,7 @@ String? getValidationMessage(String key) {
   if (validatorForKey == null) return null;
 
   String? validationMessageForKey = validatorForKey(
-    _RegisterViewTextEditingControllers[key]?.text,
+    _RegisterViewTextEditingControllers[key]!.text,
   );
 
   return validationMessageForKey;

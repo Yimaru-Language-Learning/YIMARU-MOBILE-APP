@@ -1,5 +1,4 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// dart format width=80
 
 // **************************************************************************
 // StackedFormGenerator
@@ -146,7 +145,7 @@ extension ValueProperties on FormStateHelper {
 }
 
 extension Methods on FormStateHelper {
-  void setPhoneNumberValidationMessage(String? validationMessage) =>
+  setPhoneNumberValidationMessage(String? validationMessage) =>
       this.fieldsValidationMessages[PhoneNumberValueKey] = validationMessage;
 
   /// Clears text input fields on the Form
@@ -168,7 +167,7 @@ String? getValidationMessage(String key) {
   if (validatorForKey == null) return null;
 
   String? validationMessageForKey = validatorForKey(
-    _SubscriptionViewTextEditingControllers[key]?.text,
+    _SubscriptionViewTextEditingControllers[key]!.text,
   );
 
   return validationMessageForKey;

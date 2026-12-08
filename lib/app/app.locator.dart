@@ -1,5 +1,4 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// dart format width=80
 
 // **************************************************************************
 // StackedLocatorGenerator
@@ -12,6 +11,7 @@ import 'package:stacked_services/src/dialog/dialog_service.dart';
 import 'package:stacked_services/src/navigation/navigation_service.dart';
 import 'package:stacked_shared/stacked_shared.dart';
 
+import '../services/ads_service.dart';
 import '../services/api_service.dart';
 import '../services/apple_auth_service.dart';
 import '../services/audio_player_service.dart';
@@ -33,6 +33,7 @@ import '../services/permission_handler_service.dart';
 import '../services/phone_caller_service.dart';
 import '../services/premium_purchase_service.dart';
 import '../services/push_notification_service.dart';
+import '../services/referral_service.dart';
 import '../services/reminder_activity_service.dart';
 import '../services/secure_storage_service.dart';
 import '../services/smart_auth_service.dart';
@@ -43,8 +44,10 @@ import '../services/voice_recorder_service.dart';
 
 final locator = StackedLocator.instance;
 
-Future<void> setupLocator(
-    {String? environment, EnvironmentFilter? environmentFilter}) async {
+Future<void> setupLocator({
+  String? environment,
+  EnvironmentFilter? environmentFilter,
+}) async {
 // Register environments
   locator.registerEnvironment(
       environment: environment, environmentFilter: environmentFilter);
@@ -81,4 +84,6 @@ Future<void> setupLocator(
   locator.registerLazySingleton(() => PushNotificationService());
   locator.registerLazySingleton(() => CacheImageService());
   locator.registerLazySingleton(() => DeveloperModeService());
+  locator.registerLazySingleton(() => ReferralService());
+  locator.registerLazySingleton(() => AdsService());
 }

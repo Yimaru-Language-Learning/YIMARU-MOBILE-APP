@@ -1,6 +1,5 @@
 // Endpoints
 String kBaseUrl = 'https://api.yimaruacademy.com';
-
 String kMeUrl = 'me';
 
 String kLmsUrl = 'lms';
@@ -146,6 +145,10 @@ String kAppleAuthUrl = 'api/v1/auth/apple';
 String kCourseProgressUrl = 'api/v1/progress/courses';
 
 String kLearnSubcategoriesUrl = 'human-language/sub-categories';
+
+String kReferralVerifyUrl = 'api/v1/referral/verify';
+
+String kReferralAttributeUrl = 'api/v1/referral/attribute';
 
 String kEmptyImagePath = '/data/user/0/com.yimaru.lms.app/app_flutter';
 

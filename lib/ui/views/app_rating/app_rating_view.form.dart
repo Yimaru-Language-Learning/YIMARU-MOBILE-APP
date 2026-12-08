@@ -1,5 +1,4 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// dart format width=80
 
 // **************************************************************************
 // StackedFormGenerator
@@ -142,7 +141,7 @@ extension ValueProperties on FormStateHelper {
 }
 
 extension Methods on FormStateHelper {
-  void setReviewValidationMessage(String? validationMessage) =>
+  setReviewValidationMessage(String? validationMessage) =>
       this.fieldsValidationMessages[ReviewValueKey] = validationMessage;
 
   /// Clears text input fields on the Form
@@ -164,7 +163,7 @@ String? getValidationMessage(String key) {
   if (validatorForKey == null) return null;
 
   String? validationMessageForKey = validatorForKey(
-    _AppRatingViewTextEditingControllers[key]?.text,
+    _AppRatingViewTextEditingControllers[key]!.text,
   );
 
   return validationMessageForKey;

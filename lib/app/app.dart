@@ -70,6 +70,8 @@ import 'package:yimaru_app/services/developer_mode_service.dart';
 import 'package:yimaru_app/services/lesson_realtime_service.dart';
 import 'package:yimaru_app/services/reminder_activity_service.dart';
 import 'package:yimaru_app/services/premium_purchase_service.dart';
+import 'package:yimaru_app/services/referral_service.dart';
+import 'package:yimaru_app/services/ads_service.dart';
 // @stacked-import
 
 @StackedApp(
@@ -148,6 +150,8 @@ import 'package:yimaru_app/services/premium_purchase_service.dart';
     LazySingleton(classType: PushNotificationService),
     LazySingleton(classType: CacheImageService),
     LazySingleton(classType: DeveloperModeService),
+    LazySingleton(classType: ReferralService),
+    LazySingleton(classType: AdsService),
 // @stacked-service
   ],
   bottomsheets: [

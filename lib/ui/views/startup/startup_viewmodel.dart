@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:stacked/stacked.dart';
 import 'package:stacked_services/stacked_services.dart';
@@ -16,6 +14,7 @@ import '../../../services/in_app_update_service.dart';
 import '../../../services/localization_service.dart';
 import '../../../services/push_notification_service.dart';
 import '../../../services/status_checker_service.dart';
+import '../../../services/referral_service.dart';
 import '../../common/enmus.dart';
 
 class StartupViewModel extends ReactiveViewModel {
@@ -35,6 +34,10 @@ class StartupViewModel extends ReactiveViewModel {
   final _authenticationService = locator<AuthenticationService>();
 
   final _imageDownloaderService = locator<ImageDownloaderService>();
+
+  final _referralService = locator<ReferralService>();
+
+  final _pushNotificationService = locator<PushNotificationService>();
 
   @override
   List<ListenableServiceMixin> get listenableServices =>
@@ -61,10 +64,11 @@ class StartupViewModel extends ReactiveViewModel {
       if (loggedIn) {
         await _authenticationService.getUser();
         final userId = _user?.userId;
-        if ((Platform.isAndroid || Platform.isIOS) && userId != null) {
-          locator<PushNotificationService>().syncDeviceTokenForSession(userId);
+        if (userId != null) {
+          _pushNotificationService.syncDeviceTokenForSession(userId);
         }
         await _getProfileStatus();
+        await _referralService.attributePendingIfAny();
       } else {
         // Removable
         await _navigationService.replaceWithLoginView();
