@@ -21,9 +21,21 @@ Future<void> main() async {
   await setupLocator();
   locator<LessonRealtimeService>().initialize();
   locator<ReminderActivityService>().initialize();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  await locator<PushNotificationService>().initialize();
-  await locator<ReferralService>().initialize();
+  try {
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  } catch (e) {
+    debugPrint('Firebase init error: $e');
+  }
+  try {
+    await locator<PushNotificationService>().initialize();
+  } catch (e) {
+    debugPrint('PushNotificationService init error: $e');
+  }
+  try {
+    await locator<ReferralService>().initialize();
+  } catch (e) {
+    debugPrint('ReferralService init error: $e');
+  }
   await EasyLocalization.ensureInitialized();
   setupDialogUi();
   setupBottomSheetUi();
