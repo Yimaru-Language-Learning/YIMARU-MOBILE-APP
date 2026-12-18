@@ -66,6 +66,7 @@ import 'package:yimaru_app/ui/views/in_app_support/in_app_support_view.dart';
 import 'package:yimaru_app/ui/views/faqs/faqs_view.dart';
 import 'package:yimaru_app/ui/views/app_rating/app_rating_view.dart';
 import 'package:yimaru_app/services/developer_mode_service.dart';
+import 'package:yimaru_app/services/ads_service.dart';
 import 'package:yimaru_app/services/referral_service.dart';
 // @stacked-import
 
@@ -142,6 +143,7 @@ import 'package:yimaru_app/services/referral_service.dart';
     LazySingleton(classType: CacheImageService),
     LazySingleton(classType: DeveloperModeService),
     LazySingleton(classType: ReferralService),
+    LazySingleton(classType: AdsService),
 // @stacked-service
   ],
   bottomsheets: [

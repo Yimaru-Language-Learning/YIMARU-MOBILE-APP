@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:stacked/stacked.dart';
 import 'package:yimaru_app/models/course_lesson.dart';
+import 'package:yimaru_app/ui/widgets/vimeo_webview_player.dart';
 import 'package:yimaru_app/ui/common/translations/locale_keys.g.dart';
 import 'package:yimaru_app/ui/views/course_lesson_detail/course_lesson_detail_viewmodel.dart';
 
@@ -139,10 +140,8 @@ class CourseLessonDetailView extends StackedView<CourseLessonDetailViewmodel> {
       );
 
   Widget _buildVideoPlayerState(CourseLessonDetailViewmodel viewModel) =>
-      viewModel.chewieController != null &&
-              viewModel.videoPlayerController != null &&
-              !viewModel.busy(StateObjects.loadLessonVideo)
-          ? _buildVideoPlayer(viewModel)
+      (lesson.videoUrl ?? '').trim().isNotEmpty
+          ? VimeoWebViewPlayer(videoUrl: lesson.videoUrl!)
           : _buildEmptyVideoPlayer();
 
   Widget _buildVideoPlayer(CourseLessonDetailViewmodel viewModel) =>
