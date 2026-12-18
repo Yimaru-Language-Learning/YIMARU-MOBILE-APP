@@ -1,6 +1,6 @@
 name: yimaru_app
 publish_to: 'none'
-version: 0.1.129+132
+version: 0.1.133+138
 description: A new Flutter project.
 
 environment:
