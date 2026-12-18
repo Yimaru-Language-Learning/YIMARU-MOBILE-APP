@@ -40,6 +40,10 @@ class _VimeoWebViewPlayerState extends State<VimeoWebViewPlayer> {
       if (hash != null && hash.isNotEmpty) 'h': hash,
       'playsinline': '1',
       'autoplay': '0',
+      'title': '0',
+      'byline': '0',
+      'portrait': '0',
+      'dnt': '1',
     };
 
     return Uri.https('player.vimeo.com', '/video/$videoId', query).toString();

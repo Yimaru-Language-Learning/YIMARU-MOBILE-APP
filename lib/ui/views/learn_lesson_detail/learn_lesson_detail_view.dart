@@ -128,29 +128,45 @@ class LearnLessonDetailView extends StackedView<LearnLessonDetailViewModel> {
   List<Widget> _buildLevelsColumnChildren(
           LearnLessonDetailViewModel viewModel) =>
       [
-        verticalSpaceMedium,
+        const SizedBox(height: 16),
         _buildTitleWrapper(),
-        verticalSpaceLarge,
+        const SizedBox(height: 18),
         _buildVideoPlayerWrapper(viewModel),
-        verticalSpaceMedium,
+        const SizedBox(height: 18),
         _buildDescriptionWrapper(),
+        const SizedBox(height: 24),
       ];
 
   Widget _buildTitleWrapper() => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: _buildTitle(),
       );
 
   Widget _buildTitle() => Text(
         lesson.title ?? '',
-        style: style16DG600,
+        style: const TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+          color: AppColors.neutral14,
+          height: 1.3,
+        ),
       );
 
   Widget _buildVideoPlayerWrapper(LearnLessonDetailViewModel viewModel) =>
       Container(
-        height: 200,
-        color: kcBlack,
-        width: double.maxFinite,
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: kcBlack,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.neutral14.withValues(alpha: 0.12),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        clipBehavior: Clip.antiAlias,
         child: _buildVideoPlayerState(viewModel),
       );
 
@@ -168,23 +184,36 @@ class LearnLessonDetailView extends StackedView<LearnLessonDetailViewModel> {
 
   Widget _buildEmptyVideoPlayer() => const EmptyVideoPlayer();
 
-  Widget _buildDescriptionWrapper() => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15),
-        child: _buildDescription(),
-      );
+  Widget _buildDescriptionWrapper() {
+    final desc = (lesson.description ?? '').trim();
+    if (desc.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: kcWhite,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.neutral14.withValues(alpha: 0.08),
+        ),
+      ),
+      child: _buildDescription(),
+    );
+  }
 
   Widget _buildDescription() => Text(
         lesson.description ?? '',
-        style: style14DG400,
+        style: TextStyle(
+          fontSize: 14.5,
+          height: 1.6,
+          color: AppColors.neutral14.withValues(alpha: 0.85),
+        ),
       );
 
   Widget _buildPracticeButtonWrapper(LearnLessonDetailViewModel viewModel) =>
       Padding(
-        padding: const EdgeInsets.only(
-          left: 15,
-          right: 15,
-          bottom: 50,
-        ),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
         child: _buildPracticeButton(viewModel),
       );
 
