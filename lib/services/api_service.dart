@@ -1569,4 +1569,69 @@ class ApiService {
       },
     );
   }
+
+  // Daily Lessons
+  Future<Map<String, dynamic>?> getDailyLesson(int day) async {
+    final response = await _service.dio.get(
+      '$kBaseUrl/$kApiUrl/$kApiVersionUrl/daily-lessons/$day',
+    );
+    final data = response.data?['data'];
+    if (data is Map) {
+      return Map<String, dynamic>.from(data);
+    }
+    return null;
+  }
+
+  Future<List<Map<String, dynamic>>> getDailyLessons() async {
+    final response = await _service.dio.get(
+      '$kBaseUrl/$kApiUrl/$kApiVersionUrl/daily-lessons',
+    );
+    final data = response.data?['data'];
+    if (data is List) {
+      return data
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+    }
+    return [];
+  }
+
+  Future<Map<String, dynamic>?> getDailyLessonProgress() async {
+    final response = await _service.dio.get(
+      '$kBaseUrl/$kApiUrl/$kApiVersionUrl/daily-lessons/progress',
+    );
+    final data = response.data?['data'];
+    if (data is Map) {
+      return Map<String, dynamic>.from(data);
+    }
+    return null;
+  }
+
+  Future<Map<String, dynamic>?> saveDailyLessonProgress({
+    required int lastDay,
+    String? lastDoneDate,
+    required int streakCount,
+  }) async {
+    final response = await _service.dio.post(
+      '$kBaseUrl/$kApiUrl/$kApiVersionUrl/daily-lessons/progress',
+      data: {
+        'last_day': lastDay,
+        'last_done_date': lastDoneDate,
+        'streak_count': streakCount,
+      },
+    );
+    final data = response.data?['data'];
+    if (data is Map) {
+      return Map<String, dynamic>.from(data);
+    }
+    return null;
+  }
+
+  Future<List<int>?> getDailyLessonAudioBytes(String filename) async {
+    final response = await _service.dio.get<List<int>>(
+      '$kBaseUrl/$kApiUrl/$kApiVersionUrl/daily-lessons/audio/${Uri.encodeComponent(filename)}',
+      options: Options(responseType: ResponseType.bytes),
+    );
+    return response.data;
+  }
 }

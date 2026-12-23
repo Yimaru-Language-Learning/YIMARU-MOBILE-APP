@@ -13,6 +13,7 @@ import 'package:stacked_services/src/navigation/navigation_service.dart';
 import 'package:stacked_shared/stacked_shared.dart';
 
 import '../services/ads_service.dart';
+import '../services/daily_lesson_service.dart';
 import '../services/api_service.dart';
 import '../services/audio_player_service.dart';
 import '../services/authentication_service.dart';
@@ -77,4 +78,5 @@ Future<void> setupLocator(
   locator.registerLazySingleton(() => DeveloperModeService());
   locator.registerLazySingleton(() => ReferralService());
   locator.registerLazySingleton(() => AdsService());
+  locator.registerLazySingleton(() => DailyLessonService());
 }

@@ -1,6 +1,6 @@
 name: yimaru_app
 publish_to: 'none'
-version: 0.1.133+138
+version: 0.1.135+140
 description: A new Flutter project.
 
 environment:
@@ -96,6 +96,13 @@ flutter:
     - assets/images/09-english-for-professionals/
     - assets/images/09-english-for-professionals/lessons/
     - assets/images/subscription and progress/
+    - assets/daily_lesson/art/
+    - assets/daily_lesson/content/
+    - assets/daily_lesson/icons/
+    - assets/daily_lesson/mountain/
+    - assets/daily_lesson/pictures/
+    - assets/daily_lesson/sounds/
+    - assets/daily_lesson/yimi/
     - assets/translations/
     - assets/images/Yimaru-Icons-and-Illustrations/01-Icons/svg/
     - assets/images/Yimaru-Icons-and-Illustrations/01-Icons/svg/actions/
