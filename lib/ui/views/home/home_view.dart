@@ -10,6 +10,7 @@ import 'package:yimaru_app/models/active_ad.dart';
 import 'package:yimaru_app/ui/widgets/ad_banner.dart';
 import 'package:yimaru_app/ui/widgets/page_loading_indicator.dart';
 import 'package:yimaru_app/services/ads_service.dart';
+import 'package:yimaru_app/ui/views/home/home_dashboard_preview_view.dart';
 
 import '../../widgets/developer_mode.dart';
 import '../course/course_view.dart';
@@ -48,7 +49,7 @@ class HomeView extends StackedView<HomeViewModel> {
 
   Widget _buildScaffold(HomeViewModel viewModel) => Scaffold(
         backgroundColor: AppColors.background,
-        body: getViewForIndex(viewModel.currentPage),
+        body: getViewForIndex(viewModel.currentPage, viewModel),
         bottomNavigationBar: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -84,20 +85,27 @@ class HomeView extends StackedView<HomeViewModel> {
             children: [
               _buildNavItem(
                 index: 0,
+                label: 'Home',
+                icon: Icons.home_rounded,
+                unselectedIcon: Icons.home_outlined,
+                viewModel: viewModel,
+              ),
+              _buildNavItem(
+                index: 1,
                 label: LocaleKeys.learn.tr(),
                 icon: Icons.school_rounded,
                 unselectedIcon: Icons.school_outlined,
                 viewModel: viewModel,
               ),
               _buildNavItem(
-                index: 1,
+                index: 2,
                 label: LocaleKeys.course.tr(),
                 icon: Icons.menu_book_rounded,
                 unselectedIcon: Icons.menu_book_outlined,
                 viewModel: viewModel,
               ),
               _buildNavItem(
-                index: 2,
+                index: 3,
                 label: LocaleKeys.profile.tr(),
                 icon: Icons.person_rounded,
                 unselectedIcon: Icons.person_outline_rounded,
@@ -153,11 +161,16 @@ class HomeView extends StackedView<HomeViewModel> {
     );
   }
 
-  Widget getViewForIndex(int index) {
+  Widget getViewForIndex(int index, HomeViewModel viewModel) {
     switch (index) {
       case 0:
-        return const LearnProgramView(showAppBar: true);
+        return HomeDashboardPreviewView(
+          onTapLearn: () => viewModel.setCurrentIndex(1),
+          onTapCourse: () => viewModel.setCurrentIndex(2),
+        );
       case 1:
+        return const LearnProgramView(showAppBar: true);
+      case 2:
         // return const ComingSoon();
         return const CourseView();
 
