@@ -294,6 +294,7 @@ class _HomeDashboardPreviewViewState extends State<HomeDashboardPreviewView> {
                     builder: (_) => DailyLessonView(
                       day: dayToOpen,
                       currentStreak: _progress.streakCount,
+                      isReplay: doneToday,
                     ),
                   ),
                 );

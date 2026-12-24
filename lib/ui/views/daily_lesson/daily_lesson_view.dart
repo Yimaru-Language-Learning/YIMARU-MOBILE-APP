@@ -14,10 +14,12 @@ class DailyLessonView extends StatefulWidget {
     super.key,
     required this.day,
     required this.currentStreak,
+    this.isReplay = false,
   });
 
   final int day;
   final int currentStreak;
+  final bool isReplay;
 
   @override
   State<DailyLessonView> createState() => _DailyLessonViewState();
@@ -174,10 +176,12 @@ class _DailyLessonViewState extends State<DailyLessonView> {
   }
 
   Future<void> _finishLesson() async {
-    await _service.completeDay(
-      day: widget.day,
-      currentStreak: widget.currentStreak,
-    );
+    if (!widget.isReplay) {
+      await _service.completeDay(
+        day: widget.day,
+        currentStreak: widget.currentStreak,
+      );
+    }
     if (!mounted) return;
     setState(() => _stage = _LessonStage.done);
   }
@@ -1199,7 +1203,8 @@ class _DailyLessonViewState extends State<DailyLessonView> {
   }
 
   Widget _buildDone() {
-    final newStreak = widget.currentStreak + 1;
+    final newStreak =
+        widget.isReplay ? widget.currentStreak : widget.currentStreak + 1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
