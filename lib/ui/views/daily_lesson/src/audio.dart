@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:yimaru_app/app/app.locator.dart';
 import 'package:yimaru_app/services/daily_lesson_service.dart';
 import 'content.dart';
@@ -21,6 +23,24 @@ class LessonAudio {
   String? currentFile;
 
   Future<void> init() async {
+    try {
+      await AudioPlayer.global.setAudioContext(
+        AudioContext(
+          iOS: AudioContextIOS(
+            category: AVAudioSessionCategory.playback,
+            options: const {AVAudioSessionOptions.mixWithOthers},
+          ),
+          android: AudioContextAndroid(
+            isSpeakerphoneOn: true,
+            stayAwake: false,
+            contentType: AndroidContentType.speech,
+            usageType: AndroidUsageType.media,
+            audioFocus: AndroidAudioFocus.gainTransientMayDuck,
+          ),
+        ),
+      );
+    } catch (_) {}
+
     _timings = await Content.timings();
     _player.onPositionChanged.listen((pos) {
       final t = currentFile == null ? null : _timings[currentFile!];
@@ -33,20 +53,33 @@ class LessonAudio {
     });
   }
 
+  Future<File?> _getCachedAudioFile(String file) async {
+    final dir = await getTemporaryDirectory();
+    final cleanName = file.split('/').last;
+    final cached = File('${dir.path}/daily_lesson_$cleanName');
+    if (await cached.exists() && await cached.length() > 0) {
+      return cached;
+    }
+    final bytes = await _service.getAudioBytes(file);
+    if (bytes == null || bytes.isEmpty) return null;
+    await cached.writeAsBytes(bytes, flush: true);
+    return cached;
+  }
+
   /// Plays [file] (e.g. "d012_phrase1.mp3"). [speed] 0.75 = the "Slower" button.
   Future<bool> play(String file, {double speed = 1.0}) async {
-    final my = ++_token;
+    await stop();
+    final my = _token;
     currentFile = file;
     try {
-      await _player.stop();
-      final bytes = await _service.getAudioBytes(file);
-      if (bytes != null && my == _token) {
+      final cachedFile = await _getCachedAudioFile(file);
+      if (cachedFile != null && my == _token) {
         final completer = Completer<void>();
         final sub = _player.onPlayerComplete.listen((_) {
           if (!completer.isCompleted) completer.complete();
         });
         try {
-          await _player.play(BytesSource(bytes));
+          await _player.play(DeviceFileSource(cachedFile.path));
           if (speed != 1.0) {
             await _player.setPlaybackRate(speed);
           }
