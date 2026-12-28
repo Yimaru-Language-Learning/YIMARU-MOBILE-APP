@@ -99,4 +99,42 @@ class DailyLessonService {
     if (bytes == null || bytes.isEmpty) return null;
     return Uint8List.fromList(bytes);
   }
+
+  Future<void> trackEvent({
+    required String sessionId,
+    required int dayNumber,
+    required String stage,
+    required bool isReplay,
+  }) async {
+    try {
+      await _apiService.recordDailyLessonEvent(
+        sessionId: sessionId,
+        dayNumber: dayNumber,
+        stage: stage,
+        isReplay: isReplay,
+      );
+    } catch (_) {
+      // Never block lesson flow on analytics
+    }
+  }
+
+  Future<void> trackAttempt({
+    required String sessionId,
+    required int dayNumber,
+    required int questionIndex,
+    required String questionType,
+    required bool isCorrect,
+  }) async {
+    try {
+      await _apiService.recordDailyLessonAttempt(
+        sessionId: sessionId,
+        dayNumber: dayNumber,
+        questionIndex: questionIndex,
+        questionType: questionType,
+        isCorrect: isCorrect,
+      );
+    } catch (_) {
+      // Never block lesson flow on analytics
+    }
+  }
 }

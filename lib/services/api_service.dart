@@ -1634,4 +1634,40 @@ class ApiService {
     );
     return response.data;
   }
+
+  Future<void> recordDailyLessonEvent({
+    required String sessionId,
+    required int dayNumber,
+    required String stage,
+    required bool isReplay,
+  }) async {
+    await _service.dio.post(
+      '$kBaseUrl/$kApiUrl/$kApiVersionUrl/daily-lessons/events',
+      data: {
+        'session_id': sessionId,
+        'day_number': dayNumber,
+        'stage': stage,
+        'is_replay': isReplay,
+      },
+    );
+  }
+
+  Future<void> recordDailyLessonAttempt({
+    required String sessionId,
+    required int dayNumber,
+    required int questionIndex,
+    required String questionType,
+    required bool isCorrect,
+  }) async {
+    await _service.dio.post(
+      '$kBaseUrl/$kApiUrl/$kApiVersionUrl/daily-lessons/attempts',
+      data: {
+        'session_id': sessionId,
+        'day_number': dayNumber,
+        'question_index': questionIndex,
+        'question_type': questionType,
+        'is_correct': isCorrect,
+      },
+    );
+  }
 }
