@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:uuid/uuid.dart';
 import 'package:yimaru_app/app/app.locator.dart';
 import 'package:yimaru_app/services/daily_lesson_service.dart';
 import 'package:yimaru_app/ui/common/app_colors.dart';
@@ -29,6 +30,7 @@ class _DailyLessonViewState extends State<DailyLessonView> {
   final _service = locator<DailyLessonService>();
   final _player = AudioPlayer();
   final _fxPlayer = AudioPlayer();
+  late final String _sessionId = const Uuid().v4();
 
   bool _loading = true;
   String? _error;
@@ -77,6 +79,7 @@ class _DailyLessonViewState extends State<DailyLessonView> {
         _lesson = lesson;
         _loading = false;
       });
+      _trackStage('intro');
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -175,7 +178,17 @@ class _DailyLessonViewState extends State<DailyLessonView> {
     return '${_dayPrefix}_talk${(index + 1).toString().padLeft(2, '0')}.mp3';
   }
 
+  void _trackStage(String stage) {
+    _service.trackEvent(
+      sessionId: _sessionId,
+      dayNumber: widget.day,
+      stage: stage,
+      isReplay: widget.isReplay,
+    );
+  }
+
   Future<void> _finishLesson() async {
+    _trackStage('done');
     if (!widget.isReplay) {
       await _service.completeDay(
         day: widget.day,
@@ -438,10 +451,13 @@ class _DailyLessonViewState extends State<DailyLessonView> {
             onPressed: () {
               if (_phrases.isNotEmpty) {
                 setState(() => _stage = _LessonStage.learn);
+                _trackStage('learn');
               } else if (_questions.isNotEmpty) {
                 setState(() => _stage = _LessonStage.practice);
+                _trackStage('practice');
               } else {
                 setState(() => _stage = _LessonStage.talk);
+                _trackStage('talk');
               }
             },
             style: ElevatedButton.styleFrom(
@@ -581,8 +597,10 @@ class _DailyLessonViewState extends State<DailyLessonView> {
             onPressed: () {
               if (_questions.isNotEmpty) {
                 setState(() => _stage = _LessonStage.practice);
+                _trackStage('practice');
               } else if (_talkLines.isNotEmpty) {
                 setState(() => _stage = _LessonStage.talk);
+                _trackStage('talk');
               } else {
                 _finishLesson();
               }
@@ -833,6 +851,13 @@ class _DailyLessonViewState extends State<DailyLessonView> {
                                 if (correct) _scoreRight++;
                               });
                               _playChime(correct);
+                              _service.trackAttempt(
+                                sessionId: _sessionId,
+                                dayNumber: widget.day,
+                                questionIndex: _questionIndex,
+                                questionType: qType,
+                                isCorrect: correct,
+                              );
                             }
                           : null,
                       style: ElevatedButton.styleFrom(
@@ -881,6 +906,13 @@ class _DailyLessonViewState extends State<DailyLessonView> {
                                   if (correct) _scoreRight++;
                                 });
                                 _playChime(correct);
+                                _service.trackAttempt(
+                                  sessionId: _sessionId,
+                                  dayNumber: widget.day,
+                                  questionIndex: _questionIndex,
+                                  questionType: qType,
+                                  isCorrect: correct,
+                                );
                               },
                         borderRadius: BorderRadius.circular(14),
                         child: Container(
@@ -969,6 +1001,7 @@ class _DailyLessonViewState extends State<DailyLessonView> {
                       });
                     } else if (_talkLines.isNotEmpty) {
                       setState(() => _stage = _LessonStage.talk);
+                      _trackStage('talk');
                     } else {
                       _finishLesson();
                     }

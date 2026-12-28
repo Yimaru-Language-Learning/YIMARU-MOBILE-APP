@@ -10,6 +10,9 @@ import 'package:yimaru_app/ui/common/app_constants.dart';
 import 'package:yimaru_app/ui/common/enmus.dart';
 import 'package:yimaru_app/ui/views/course_unit/course_unit_view.dart';
 import 'package:yimaru_app/ui/views/daily_lesson/daily_lesson_view.dart';
+import 'package:yimaru_app/ui/views/daily_lesson/src/content.dart';
+import 'package:yimaru_app/ui/views/daily_lesson/src/screens/mountain_view.dart';
+import 'package:yimaru_app/ui/views/daily_lesson/src/screens/today_card.dart';
 
 class HomeDashboardPreviewView extends StatefulWidget {
   const HomeDashboardPreviewView({
@@ -65,7 +68,7 @@ class _HomeDashboardPreviewViewState extends State<HomeDashboardPreviewView> {
           children: [
             _buildHeader(),
             const SizedBox(height: 16),
-            _buildTodaysPracticeCard(context),
+            const TodayLessonCard(),
             const SizedBox(height: 14),
             _buildBeginnerCard(),
             const SizedBox(height: 14),
@@ -149,33 +152,44 @@ class _HomeDashboardPreviewViewState extends State<HomeDashboardPreviewView> {
             ],
           ),
         ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: kcWhite,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: AppColors.neutral14.withValues(alpha: 0.08),
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.local_fire_department_rounded,
-                color: Color(0xFFF79400),
-                size: 16,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                '${_progress.streakCount}',
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.neutral14,
+        GestureDetector(
+          onTap: () async {
+            final c = await Content.course();
+            if (!mounted) return;
+            await Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => MountainPage(
+                  course: c,
+                  day: _progress.lastDay,
                 ),
               ),
-            ],
+            );
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFAD269),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.terrain_rounded,
+                  color: Color(0xFF2B1228),
+                  size: 16,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  '${_progress.lastDay == 0 ? 0 : ((_progress.lastDay - 1) % 30 + 1)}/30',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF2B1228),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],
