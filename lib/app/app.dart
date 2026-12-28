@@ -70,6 +70,7 @@ import 'package:yimaru_app/services/developer_mode_service.dart';
 import 'package:yimaru_app/services/lesson_realtime_service.dart';
 import 'package:yimaru_app/services/reminder_activity_service.dart';
 import 'package:yimaru_app/services/premium_purchase_service.dart';
+import 'package:yimaru_app/services/daily_lesson_service.dart';
 import 'package:yimaru_app/services/referral_service.dart';
 import 'package:yimaru_app/services/ads_service.dart';
 // @stacked-import
@@ -152,6 +153,7 @@ import 'package:yimaru_app/services/ads_service.dart';
     LazySingleton(classType: DeveloperModeService),
     LazySingleton(classType: ReferralService),
     LazySingleton(classType: AdsService),
+    LazySingleton(classType: DailyLessonService),
 // @stacked-service
   ],
   bottomsheets: [

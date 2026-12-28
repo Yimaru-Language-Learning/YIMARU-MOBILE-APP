@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:stacked/stacked.dart';
 import 'package:yimaru_app/models/learn_lesson.dart';
+import 'package:yimaru_app/ui/widgets/vimeo_webview_player.dart';
 import 'package:yimaru_app/models/learn_module.dart';
 import 'package:yimaru_app/ui/common/translations/locale_keys.g.dart';
 
@@ -37,11 +38,9 @@ class LearnLessonDetailView extends StackedView<LearnLessonDetailViewModel> {
 
   @override
   void onViewModelReady(LearnLessonDetailViewModel viewModel) async {
-    viewModel.bindLesson(lesson);
-    final current = viewModel.currentLesson ?? lesson;
     await viewModel.initializePlayer(
-      lessonId: current.id ?? 0,
-      url: current.videoUrl ?? '',
+      lessonId: lesson.id ?? 0,
+      url: lesson.videoUrl ?? '',
     );
     super.onViewModelReady(viewModel);
   }
@@ -109,8 +108,7 @@ class LearnLessonDetailView extends StackedView<LearnLessonDetailViewModel> {
   List<Widget> _buildBodyColumnChildren(LearnLessonDetailViewModel viewModel) =>
       [
         _buildLevelsColumnWrapper(viewModel),
-        if (viewModel.currentLesson?.hasPractice ?? hasPractice)
-          _buildPracticeButtonWrapper(viewModel)
+        if (hasPractice) _buildPracticeButtonWrapper(viewModel)
       ];
 
   Widget _buildLevelsColumnWrapper(LearnLessonDetailViewModel viewModel) =>
@@ -130,37 +128,51 @@ class LearnLessonDetailView extends StackedView<LearnLessonDetailViewModel> {
   List<Widget> _buildLevelsColumnChildren(
           LearnLessonDetailViewModel viewModel) =>
       [
-        verticalSpaceMedium,
-        _buildTitleWrapper(viewModel),
-        verticalSpaceLarge,
+        const SizedBox(height: 16),
+        _buildTitleWrapper(),
+        const SizedBox(height: 18),
         _buildVideoPlayerWrapper(viewModel),
-        verticalSpaceMedium,
-        _buildDescriptionWrapper(viewModel),
+        const SizedBox(height: 18),
+        _buildDescriptionWrapper(),
+        const SizedBox(height: 24),
       ];
 
-  Widget _buildTitleWrapper(LearnLessonDetailViewModel viewModel) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15),
-        child: _buildTitle(viewModel),
+  Widget _buildTitleWrapper() => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: _buildTitle(),
       );
 
-  Widget _buildTitle(LearnLessonDetailViewModel viewModel) => Text(
-        (viewModel.currentLesson ?? lesson).title ?? '',
-        style: style16DG600,
+  Widget _buildTitle() => Text(
+        lesson.title ?? '',
+        style: const TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+          color: AppColors.neutral14,
+          height: 1.3,
+        ),
       );
 
   Widget _buildVideoPlayerWrapper(LearnLessonDetailViewModel viewModel) =>
       Container(
-        height: 200,
-        color: kcBlack,
-        width: double.maxFinite,
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: kcBlack,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.neutral14.withValues(alpha: 0.12),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        clipBehavior: Clip.antiAlias,
         child: _buildVideoPlayerState(viewModel),
       );
 
   Widget _buildVideoPlayerState(LearnLessonDetailViewModel viewModel) =>
-      viewModel.chewieController != null &&
-              viewModel.videoPlayerController != null &&
-              !viewModel.busy(StateObjects.loadLessonVideo)
-          ? _buildVideoPlayer(viewModel)
+      (lesson.videoUrl ?? '').trim().isNotEmpty
+          ? VimeoWebViewPlayer(videoUrl: lesson.videoUrl!)
           : _buildEmptyVideoPlayer();
 
   Widget _buildVideoPlayer(LearnLessonDetailViewModel viewModel) =>
@@ -172,24 +184,36 @@ class LearnLessonDetailView extends StackedView<LearnLessonDetailViewModel> {
 
   Widget _buildEmptyVideoPlayer() => const EmptyVideoPlayer();
 
-  Widget _buildDescriptionWrapper(LearnLessonDetailViewModel viewModel) =>
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15),
-        child: _buildDescription(viewModel),
-      );
+  Widget _buildDescriptionWrapper() {
+    final desc = (lesson.description ?? '').trim();
+    if (desc.isEmpty) return const SizedBox.shrink();
 
-  Widget _buildDescription(LearnLessonDetailViewModel viewModel) => Text(
-        (viewModel.currentLesson ?? lesson).description ?? '',
-        style: style14DG400,
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: kcWhite,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.neutral14.withValues(alpha: 0.08),
+        ),
+      ),
+      child: _buildDescription(),
+    );
+  }
+
+  Widget _buildDescription() => Text(
+        lesson.description ?? '',
+        style: TextStyle(
+          fontSize: 14.5,
+          height: 1.6,
+          color: AppColors.neutral14.withValues(alpha: 0.85),
+        ),
       );
 
   Widget _buildPracticeButtonWrapper(LearnLessonDetailViewModel viewModel) =>
       Padding(
-        padding: const EdgeInsets.only(
-          left: 15,
-          right: 15,
-          bottom: 50,
-        ),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
         child: _buildPracticeButton(viewModel),
       );
 
@@ -200,7 +224,7 @@ class LearnLessonDetailView extends StackedView<LearnLessonDetailViewModel> {
         foregroundColor: kcWhite,
         backgroundColor: kcPrimaryColor,
         text: LocaleKeys.take_practice.tr(),
-        onTap: () async => await _onPractice(
-            lesson: viewModel.currentLesson ?? lesson, viewModel: viewModel),
+        onTap: () async =>
+            await _onPractice(lesson: lesson, viewModel: viewModel),
       );
 }

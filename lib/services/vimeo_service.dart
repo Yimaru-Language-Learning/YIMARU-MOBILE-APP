@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class VimeoService {
@@ -33,6 +34,10 @@ class VimeoService {
       },
     );
 
+    if (response.statusCode != 200) {
+      debugPrint(
+          '[VimeoService] status=${response.statusCode} body=${response.body}');
+    }
     return response.body;
   }
 
