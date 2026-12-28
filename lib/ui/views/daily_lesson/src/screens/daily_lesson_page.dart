@@ -163,7 +163,14 @@ Widget _page(BuildContext context, {List<Widget> top = const [], required List<W
           ),
         ),
       ),
-      if (foot != null) ...[SizedBox(height: gap * .7), foot],
+      if (foot != null) ...[
+        SizedBox(height: gap * .7),
+        SafeArea(
+          top: false,
+          minimum: const EdgeInsets.only(bottom: 12),
+          child: foot,
+        ),
+      ],
     ]),
   );
 }
