@@ -44,16 +44,19 @@ class DailyProgress {
   static Future<DailyProgress> load() async {
     final p = await SharedPreferences.getInstance();
     final seen = p.getBool(_kSeenMountain) ?? false;
+    final localDay = p.getInt(_kDay) ?? 0;
+    final localDate = p.getString(_kDate);
     try {
       final remote = await locator<DailyLessonService>().getProgress();
-      await p.setInt(_kDay, remote.lastDay);
-      if (remote.lastDoneDate != null) {
-        await p.setString(_kDate, remote.lastDoneDate!);
+      if (remote.lastDay >= localDay && remote.lastDay > 0) {
+        await p.setInt(_kDay, remote.lastDay);
+        if (remote.lastDoneDate != null) {
+          await p.setString(_kDate, remote.lastDoneDate!);
+        }
+        return DailyProgress(remote.lastDay, remote.lastDoneDate, seen);
       }
-      return DailyProgress(remote.lastDay, remote.lastDoneDate, seen);
-    } catch (_) {
-      return DailyProgress(p.getInt(_kDay) ?? 0, p.getString(_kDate), seen);
-    }
+    } catch (_) {}
+    return DailyProgress(localDay, localDate, seen);
   }
 
   /// Call the moment the Talk step is finished.
