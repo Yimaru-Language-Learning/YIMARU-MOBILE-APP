@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yimaru_app/app/app.locator.dart';
 import 'package:yimaru_app/services/api_service.dart';
 import 'models.dart';
@@ -29,34 +30,86 @@ class Content {
   static List<List<double>>? _steps;
   static List<double>? _viewBox;
 
-  static Future<Course> course() async {
-    if (_course == null) {
-      final rows = await locator<ApiService>().getDailyLessons();
-      final days = <Map<String, dynamic>>[];
-      for (final row in rows) {
-        final content = row['content'];
-        if (content is Map) {
-          days.add(Map<String, dynamic>.from(content));
-        } else if (content is String && content.isNotEmpty) {
-          final jsonStr = content.trimLeft().startsWith('{')
-              ? content
-              : utf8.decode(base64Decode(content));
-          final decoded = jsonDecode(jsonStr);
-          if (decoded is Map) {
-            days.add(Map<String, dynamic>.from(decoded));
-          }
+  static const _kCourseCache = 'yimaru_daily_course_days_cache';
+
+  static Future<Course> _buildCourse(List<Map<String, dynamic>> days) async {
+    final meta = jsonDecode(
+      await rootBundle.loadString('assets/daily_lesson/content/course_meta.json'),
+    ) as Map<String, dynamic>;
+    return Course.fromJson({
+      'course': meta['course'] ?? 'Yimaru 90-day speaking course',
+      'ui_text': meta['ui_text'] ?? <String, dynamic>{},
+      'mountains': meta['mountains'] ?? <dynamic>[],
+      'days': days,
+    });
+  }
+
+  static Future<List<Map<String, dynamic>>> _fetchAndCacheDays(
+    SharedPreferences prefs,
+  ) async {
+    final rows = await locator<ApiService>().getDailyLessons();
+    final days = <Map<String, dynamic>>[];
+    for (final row in rows) {
+      final content = row['content'];
+      if (content is Map) {
+        days.add(Map<String, dynamic>.from(content));
+      } else if (content is String && content.isNotEmpty) {
+        final jsonStr = content.trimLeft().startsWith('{')
+            ? content
+            : utf8.decode(base64Decode(content));
+        final decoded = jsonDecode(jsonStr);
+        if (decoded is Map) {
+          days.add(Map<String, dynamic>.from(decoded));
         }
       }
-      final meta = jsonDecode(
-        await rootBundle.loadString('assets/daily_lesson/content/course_meta.json'),
-      ) as Map<String, dynamic>;
-      _course = Course.fromJson({
-        'course': meta['course'] ?? 'Yimaru 90-day speaking course',
-        'ui_text': meta['ui_text'] ?? <String, dynamic>{},
-        'mountains': meta['mountains'] ?? <dynamic>[],
-        'days': days,
-      });
     }
+    if (days.isNotEmpty) {
+      await prefs.setString(_kCourseCache, jsonEncode(days));
+    }
+    return days;
+  }
+
+  static Future<Course> singleDayCourse(int dayNumber) async {
+    if (_course != null) return _course!;
+    final row = await locator<ApiService>().getDailyLesson(dayNumber);
+    final days = <Map<String, dynamic>>[];
+    if (row != null) {
+      final content = row['content'];
+      if (content is Map) {
+        days.add(Map<String, dynamic>.from(content));
+      } else if (content is String && content.isNotEmpty) {
+        final jsonStr = content.trimLeft().startsWith('{')
+            ? content
+            : utf8.decode(base64Decode(content));
+        final decoded = jsonDecode(jsonStr);
+        if (decoded is Map) {
+          days.add(Map<String, dynamic>.from(decoded));
+        }
+      }
+    }
+    return _buildCourse(days);
+  }
+
+  static Future<Course> course() async {
+    if (_course != null) return _course!;
+    final prefs = await SharedPreferences.getInstance();
+    final cached = prefs.getString(_kCourseCache);
+    if (cached != null && cached.isNotEmpty) {
+      final decoded = (jsonDecode(cached) as List)
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+      _course = await _buildCourse(decoded);
+      // Refresh in background so new days/edits appear on next load
+      _fetchAndCacheDays(prefs).then((fresh) async {
+        if (fresh.isNotEmpty) {
+          _course = await _buildCourse(fresh);
+        }
+      }).catchError((_) {});
+      return _course!;
+    }
+    final days = await _fetchAndCacheDays(prefs);
+    _course = await _buildCourse(days);
     return _course!;
   }
 

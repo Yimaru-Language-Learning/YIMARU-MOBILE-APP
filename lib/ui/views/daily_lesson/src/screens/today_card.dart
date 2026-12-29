@@ -42,12 +42,19 @@ class _TodayLessonCardState extends State<TodayLessonCard> with WidgetsBindingOb
 
   Future<void> _load() async {
     try {
-      final c = await Content.course();
       final p = await DailyProgress.load();
+      final quickCourse = await Content.singleDayCourse(p.lessonDay);
       if (mounted) {
         setState(() {
-          course = c;
+          course = quickCourse;
           progress = p;
+        });
+      }
+      // Warm full 90-day cache in background for Earlier / Mountain
+      final fullCourse = await Content.course();
+      if (mounted) {
+        setState(() {
+          course = fullCourse;
         });
       }
     } catch (e, st) {
