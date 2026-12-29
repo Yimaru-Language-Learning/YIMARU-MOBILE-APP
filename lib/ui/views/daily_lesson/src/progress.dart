@@ -41,6 +41,15 @@ class DailyProgress {
 
   int get mountain => ((doneToday ? lastDay : lastDay + 1).clamp(1, 90) + 29) ~/ 30;
 
+  static Future<DailyProgress> loadLocal() async {
+    final p = await SharedPreferences.getInstance();
+    return DailyProgress(
+      p.getInt(_kDay) ?? 0,
+      p.getString(_kDate),
+      p.getBool(_kSeenMountain) ?? false,
+    );
+  }
+
   static Future<DailyProgress> load() async {
     final p = await SharedPreferences.getInstance();
     final seen = p.getBool(_kSeenMountain) ?? false;
@@ -48,13 +57,13 @@ class DailyProgress {
     final localDate = p.getString(_kDate);
     try {
       final remote = await locator<DailyLessonService>().getProgress();
-      if (remote.lastDay >= localDay && remote.lastDay > 0) {
-        await p.setInt(_kDay, remote.lastDay);
-        if (remote.lastDoneDate != null) {
-          await p.setString(_kDate, remote.lastDoneDate!);
-        }
-        return DailyProgress(remote.lastDay, remote.lastDoneDate, seen);
+      await p.setInt(_kDay, remote.lastDay);
+      if (remote.lastDoneDate != null) {
+        await p.setString(_kDate, remote.lastDoneDate!);
+      } else {
+        await p.remove(_kDate);
       }
+      return DailyProgress(remote.lastDay, remote.lastDoneDate, seen);
     } catch (_) {}
     return DailyProgress(localDay, localDate, seen);
   }
