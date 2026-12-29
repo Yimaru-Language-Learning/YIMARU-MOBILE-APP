@@ -43,19 +43,23 @@ class _TodayLessonCardState extends State<TodayLessonCard> with WidgetsBindingOb
 
   Future<void> _load() async {
     try {
-      final p = await DailyProgress.load();
-      final quickCourse = await Content.singleDayCourse(p.lessonDay);
+      // 1. Render immediately from local SharedPreferences + cache (0ms network wait)
+      final localP = await DailyProgress.loadLocal();
+      final quickCourse = await Content.singleDayCourse(localP.lessonDay);
       if (mounted) {
         setState(() {
           course = quickCourse;
-          progress = p;
+          progress = localP;
         });
       }
-      // Warm full 90-day cache in background for Earlier / Mountain
+
+      // 2. Sync progress & full 90-day cache in background
+      final remoteP = await DailyProgress.load();
       final fullCourse = await Content.course();
       if (mounted) {
         setState(() {
           course = fullCourse;
+          progress = remoteP;
         });
       }
     } catch (e, st) {
@@ -77,7 +81,26 @@ class _TodayLessonCardState extends State<TodayLessonCard> with WidgetsBindingOb
   @override
   Widget build(BuildContext context) {
     final c = course, p = progress;
-    if (c == null || p == null) return const SizedBox(height: 220);
+    if (c == null || p == null) {
+      return Container(
+        height: 220,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFFA8339B), Color(0xFF8E2483), Color(0xFF6A1B7A)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: const Center(
+          child: CircularProgressIndicator(
+            color: Color(0xFFFAD269),
+            strokeWidth: 2.5,
+          ),
+        ),
+      );
+    }
     final d = c.day(p.lessonDay), done = p.doneToday, t = c.text;
     final next = done && d.day < 90 ? c.day(d.day + 1) : null;
     final label = d.isReview ? 'Review day' : d.kind == DayKind.summit ? 'Top of the mountain' : t.get('home_card_title').en;
