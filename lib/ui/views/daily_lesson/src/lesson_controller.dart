@@ -123,6 +123,7 @@ class LessonController extends ChangeNotifier {
   }
 
   void nextQuestion() {
+    audio.stop();
     if (questionIndex < questions.length - 1) {
       questionIndex++;
       _reset();
