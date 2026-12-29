@@ -1,4 +1,4 @@
-﻿name: yimaru_app
+name: yimaru_app
 publish_to: 'none'
 version: 0.1.136+144
 description: A new Flutter project.
@@ -9,7 +9,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  shared_preferences: ^2.3.5
 
   http: any
   intl: any
