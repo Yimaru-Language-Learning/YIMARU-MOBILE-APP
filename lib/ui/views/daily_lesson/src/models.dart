@@ -270,7 +270,7 @@ class Course {
   final UiText text;
   const Course(this.days, this.mountains, this.text);
 
-  Day day(int n) => days[n - 1];
+  Day day(int n) => days.firstWhere((d) => d.day == n, orElse: () => days.first);
 
   factory Course.fromJson(Map<String, dynamic> j) => Course(
         (j['days'] as List).map((e) => Day.fromJson(e)).toList(),

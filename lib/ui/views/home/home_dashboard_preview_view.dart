@@ -11,6 +11,7 @@ import 'package:yimaru_app/ui/common/enmus.dart';
 import 'package:yimaru_app/ui/views/course_unit/course_unit_view.dart';
 import 'package:yimaru_app/ui/views/daily_lesson/daily_lesson_view.dart';
 import 'package:yimaru_app/ui/views/daily_lesson/src/content.dart';
+import 'package:yimaru_app/ui/views/daily_lesson/src/progress.dart';
 import 'package:yimaru_app/ui/views/daily_lesson/src/screens/mountain_view.dart';
 import 'package:yimaru_app/ui/views/daily_lesson/src/screens/today_card.dart';
 
@@ -44,13 +45,14 @@ class _HomeDashboardPreviewViewState extends State<HomeDashboardPreviewView> {
 
   Future<void> _loadToday() async {
     try {
-      final progress = await _dailyLessonSvc.getProgress();
-      final day = progress.isDoneToday ? progress.lastDay : progress.nextDay;
-      final lesson = await _dailyLessonSvc.getLessonByDay(day);
+      final local = await DailyProgress.load();
       if (!mounted) return;
       setState(() {
-        _progress = progress;
-        _todayLesson = lesson;
+        _progress = DailyLessonProgress(
+          lastDay: local.lastDay,
+          lastDoneDate: local.lastDoneDate,
+          streakCount: local.lastDay,
+        );
       });
     } catch (_) {
       // Keep defaults if offline
@@ -68,7 +70,7 @@ class _HomeDashboardPreviewViewState extends State<HomeDashboardPreviewView> {
           children: [
             _buildHeader(),
             const SizedBox(height: 16),
-            const TodayLessonCard(),
+            TodayLessonCard(onProgressChanged: _loadToday),
             const SizedBox(height: 14),
             _buildBeginnerCard(),
             const SizedBox(height: 14),

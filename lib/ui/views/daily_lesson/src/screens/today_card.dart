@@ -12,7 +12,8 @@ import 'mountain_view.dart';
 /// Put it above the existing course cards:  `const TodayLessonCard()`.
 /// It shows today's lesson, or "Done for today" with tomorrow's lesson locked.
 class TodayLessonCard extends StatefulWidget {
-  const TodayLessonCard({super.key});
+  const TodayLessonCard({super.key, this.onProgressChanged});
+  final VoidCallback? onProgressChanged;
   @override
   State<TodayLessonCard> createState() => _TodayLessonCardState();
 }
@@ -42,12 +43,19 @@ class _TodayLessonCardState extends State<TodayLessonCard> with WidgetsBindingOb
 
   Future<void> _load() async {
     try {
-      final c = await Content.course();
       final p = await DailyProgress.load();
+      final quickCourse = await Content.singleDayCourse(p.lessonDay);
       if (mounted) {
         setState(() {
-          course = c;
+          course = quickCourse;
           progress = p;
+        });
+      }
+      // Warm full 90-day cache in background for Earlier / Mountain
+      final fullCourse = await Content.course();
+      if (mounted) {
+        setState(() {
+          course = fullCourse;
         });
       }
     } catch (e, st) {
@@ -62,7 +70,8 @@ class _TodayLessonCardState extends State<TodayLessonCard> with WidgetsBindingOb
     final c = course!, p = progress!;
     final replay = n <= p.lastDay;
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => DailyLessonPage(course: c, day: c.day(n), replay: replay)));
-    _load();
+    await _load();
+    widget.onProgressChanged?.call();
   }
 
   @override
