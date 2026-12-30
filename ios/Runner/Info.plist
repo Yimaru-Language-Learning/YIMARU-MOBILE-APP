@@ -81,7 +81,7 @@
 						<key>UISceneConfigurationName</key>
 						<string>flutter</string>
 						<key>UISceneDelegateClassName</key>
-						<string>FlutterSceneDelegate</string>
+						<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
 					</dict>
 				</array>
 			</dict>
@@ -121,7 +121,7 @@
 						<key>UISceneConfigurationName</key>
 						<string>Default Configuration</string>
 						<key>UISceneDelegateClassName</key>
-						<string>FlutterSceneDelegate</string>
+						<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
 					</dict>
 				</array>
 			</dict>
