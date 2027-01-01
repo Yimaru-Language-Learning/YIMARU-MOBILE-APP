@@ -1,5 +1,8 @@
 import 'dart:math';
 import 'package:flutter/foundation.dart';
+import 'package:uuid/uuid.dart';
+import 'package:yimaru_app/app/app.locator.dart';
+import 'package:yimaru_app/services/daily_lesson_service.dart';
 import 'audio.dart';
 import 'models.dart';
 import 'progress.dart';
@@ -12,15 +15,61 @@ class LessonController extends ChangeNotifier {
   final Course course;
   final Day day;
   final LessonAudio audio;
+  final bool isReplay;
+  final String? replayKind;
+  final String sessionId;
   final Random _rnd;
 
-  LessonController({required this.course, required this.day, required this.audio, Random? random})
-      : _rnd = random ?? Random() {
+  LessonController({
+    required this.course,
+    required this.day,
+    required this.audio,
+    this.isReplay = false,
+    this.replayKind,
+    String? sessionId,
+    Random? random,
+  })  : sessionId = sessionId ?? const Uuid().v4(),
+        _rnd = random ?? Random() {
     // pick one of the 3 practice sets at random, so the day feels different when repeated
     questions = List.of(day.practiceSets[_rnd.nextInt(day.practiceSets.length)]);
     firstTryTotal = questions.length;
     // review days replay the conversation of one of the week's days, picked at random
     talkDay = day.isReview ? course.day(day.talkFromDays[_rnd.nextInt(day.talkFromDays.length)]) : day;
+    _trackStage('intro');
+  }
+
+  void _trackStage(
+    String stage, {
+    int? talkLinesConfirmed,
+    int? talkLinesTotal,
+  }) {
+    if (!locator.isRegistered<DailyLessonService>()) return;
+    locator<DailyLessonService>().trackEvent(
+      sessionId: sessionId,
+      dayNumber: day.day,
+      stage: stage,
+      isReplay: isReplay,
+      replayKind: replayKind,
+      talkLinesConfirmed: talkLinesConfirmed,
+      talkLinesTotal: talkLinesTotal,
+    );
+  }
+
+  void _trackAttempt({
+    required int questionIndex,
+    required String questionType,
+    required bool isCorrect,
+    String? itemText,
+  }) {
+    if (!locator.isRegistered<DailyLessonService>()) return;
+    locator<DailyLessonService>().trackAttempt(
+      sessionId: sessionId,
+      dayNumber: day.day,
+      questionIndex: questionIndex,
+      questionType: questionType,
+      isCorrect: isCorrect,
+      itemText: itemText,
+    );
   }
 
   LessonStep step = LessonStep.intro;
@@ -33,6 +82,7 @@ class LessonController extends ChangeNotifier {
 
   void start() {
     step = day.isReview ? LessonStep.practice : LessonStep.learn;
+    _trackStage(step == LessonStep.learn ? 'learn' : 'practice');
     notifyListeners();
     if (step == LessonStep.learn) playPhrase();
   }
@@ -69,6 +119,7 @@ class LessonController extends ChangeNotifier {
     step = LessonStep.practice;
     questionIndex = 0;
     _reset();
+    _trackStage('practice');
     notifyListeners();
     _autoplayQuestion();
   }
@@ -112,8 +163,19 @@ class LessonController extends ChangeNotifier {
 
   void _result(bool right) {
     correct = right;
-    if (right && !question.retry) rightFirstTry++;
-    if (!right && !question.retry) questions.add(question.asRetry());
+    if (!question.retry) {
+      _trackAttempt(
+        questionIndex: questionIndex,
+        questionType: question.type.name,
+        isCorrect: right,
+        itemText: question.en,
+      );
+      if (right) {
+        rightFirstTry++;
+      } else {
+        questions.add(question.asRetry());
+      }
+    }
     notifyListeners();
     // APP RULE: the same signal for every answer: chime + vibration, then the correct sentence plays
     final q = question;
@@ -179,6 +241,7 @@ class LessonController extends ChangeNotifier {
     round = 0;
     actRight = 0;
     _newRound();
+    _trackStage('match');
     notifyListeners();
   }
 
@@ -197,13 +260,29 @@ class LessonController extends ChangeNotifier {
     audio.play(pairs[k].audio);
   }
 
+  int get _matchRoundOffset {
+    var offset = 0;
+    for (var i = 0; i < round; i++) {
+      offset += day.activity!.rounds[i].length;
+    }
+    return offset;
+  }
+
   void tapAmharic(int k) {
     final sel = selected;
     if (sel == null || matched.contains(k)) return;
     if (k == sel) {
       pairColor[k] = matched.length;
       matched.add(k);
-      if (!missed.contains(k)) actRight++;
+      if (!missed.contains(k)) {
+        actRight++;
+        _trackAttempt(
+          questionIndex: _matchRoundOffset + k,
+          questionType: 'match',
+          isCorrect: true,
+          itemText: pairs[k].en,
+        );
+      }
       selected = null;
       audio.feedback(true);
       notifyListeners();
@@ -220,7 +299,14 @@ class LessonController extends ChangeNotifier {
         });
       }
     } else {
-      missed.add(sel);
+      if (missed.add(sel)) {
+        _trackAttempt(
+          questionIndex: _matchRoundOffset + sel,
+          questionType: 'match',
+          isCorrect: false,
+          itemText: pairs[sel].en,
+        );
+      }
       lastWrongAm = k;
       wrongTaps++;
       audio.feedback(false);
@@ -241,6 +327,7 @@ class LessonController extends ChangeNotifier {
     actRight = 0;
     fixTapped = null;
     fixRight = null;
+    _trackStage('fix');
     notifyListeners();
   }
 
@@ -249,6 +336,12 @@ class LessonController extends ChangeNotifier {
     fixTapped = k;
     fixRight = k == fixItem.wrong;
     if (fixRight!) actRight++;
+    _trackAttempt(
+      questionIndex: fixIndex,
+      questionType: 'fix',
+      isCorrect: fixRight!,
+      itemText: fixItem.en,
+    );
     notifyListeners();
     final it = fixItem;
     audio.feedback(fixRight!).then((_) {
@@ -282,6 +375,7 @@ class LessonController extends ChangeNotifier {
     shown = 0;
     actRight = 0;
     chatPicked = null;
+    _trackStage('chat');
     notifyListeners();
     _chatNext();
   }
@@ -309,6 +403,12 @@ class LessonController extends ChangeNotifier {
     chatPicked = j;
     final ok = j == m.answer;
     if (ok) actRight++;
+    _trackAttempt(
+      questionIndex: shown,
+      questionType: 'chat',
+      isCorrect: ok,
+      itemText: m.en,
+    );
     notifyListeners();
     await audio.feedback(ok);
     await Future.delayed(Duration(milliseconds: ok ? 200 : 900));
@@ -328,7 +428,9 @@ class LessonController extends ChangeNotifier {
   int line = -1; // -1 = not started
   bool paused = false;
   bool slow = false;
+  final Set<int> _confirmedLearnerLines = {};
   List<Line> get conversation => talkDay.conversation;
+  int get _talkLinesTotal => conversation.where((l) => l.isLearner).length;
   Line? get currentLine => line >= 0 && line < conversation.length ? conversation[line] : null;
   bool get isLastLine => line >= conversation.length - 1;
   bool get waitingForLearner => currentLine?.isLearner ?? false;
@@ -336,6 +438,12 @@ class LessonController extends ChangeNotifier {
   void startTalk() {
     step = LessonStep.talk;
     line = -1;
+    _confirmedLearnerLines.clear();
+    _trackStage(
+      'talk',
+      talkLinesConfirmed: 0,
+      talkLinesTotal: _talkLinesTotal,
+    );
     notifyListeners();
   }
 
@@ -355,6 +463,13 @@ class LessonController extends ChangeNotifier {
 
   /// The main button: "Play the conversation", "I said it · Next line", "Continue" or "Finish the lesson".
   void talkMainButton() {
+    if (!paused && waitingForLearner && _confirmedLearnerLines.add(line)) {
+      _trackStage(
+        'talk',
+        talkLinesConfirmed: _confirmedLearnerLines.length,
+        talkLinesTotal: _talkLinesTotal,
+      );
+    }
     if (line >= 0 && isLastLine) {
       finish();
       return;
@@ -401,6 +516,11 @@ class LessonController extends ChangeNotifier {
 
   Future<void> finish() async {
     await audio.stop();
+    _trackStage(
+      'done',
+      talkLinesConfirmed: _confirmedLearnerLines.length,
+      talkLinesTotal: _talkLinesTotal,
+    );
     progress = await DailyProgress.finish(day.day); // save the moment Talk is finished
     step = LessonStep.done;
     notifyListeners();

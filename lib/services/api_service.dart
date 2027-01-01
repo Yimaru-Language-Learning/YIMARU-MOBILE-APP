@@ -1640,6 +1640,9 @@ class ApiService {
     required int dayNumber,
     required String stage,
     required bool isReplay,
+    String? replayKind,
+    int? talkLinesConfirmed,
+    int? talkLinesTotal,
   }) async {
     await _service.dio.post(
       '$kBaseUrl/$kApiUrl/$kApiVersionUrl/daily-lessons/events',
@@ -1648,6 +1651,11 @@ class ApiService {
         'day_number': dayNumber,
         'stage': stage,
         'is_replay': isReplay,
+        if (replayKind != null && replayKind.isNotEmpty)
+          'replay_kind': replayKind,
+        if (talkLinesConfirmed != null)
+          'talk_lines_confirmed': talkLinesConfirmed,
+        if (talkLinesTotal != null) 'talk_lines_total': talkLinesTotal,
       },
     );
   }
@@ -1658,6 +1666,7 @@ class ApiService {
     required int questionIndex,
     required String questionType,
     required bool isCorrect,
+    String? itemText,
   }) async {
     await _service.dio.post(
       '$kBaseUrl/$kApiUrl/$kApiVersionUrl/daily-lessons/attempts',
@@ -1667,6 +1676,7 @@ class ApiService {
         'question_index': questionIndex,
         'question_type': questionType,
         'is_correct': isCorrect,
+        if (itemText != null && itemText.isNotEmpty) 'item_text': itemText,
       },
     );
   }
