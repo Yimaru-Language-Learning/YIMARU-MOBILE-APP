@@ -10,8 +10,10 @@ import 'package:yimaru_app/ui/widgets/custom_linear_progress_indicator.dart';
 import '../../models/course_catalog.dart';
 import '../common/app_colors.dart';
 import '../common/enmus.dart';
+import '../common/ui_helpers.dart';
 import '../views/course_unit/course_unit_viewmodel.dart';
 import 'custom_circular_progress_indicator.dart';
+import 'finish_practice_sheet.dart';
 
 class CourseUnitTile extends ViewModelWidget<CourseUnitViewModel> {
   final int index;
@@ -35,24 +37,13 @@ class CourseUnitTile extends ViewModelWidget<CourseUnitViewModel> {
 
   // ── Icon config per unit index ────────────────────────────────────────────
   static const List<_UnitStyle> _styles = [
-    _UnitStyle(
-        color: Color(0xFF58CC02), icon: Icons.flag_rounded), // green  – flag
-    _UnitStyle(
-        color: Color(0xFF1CB0F6),
-        icon: Icons.bar_chart_rounded), // blue   – chart
-    _UnitStyle(
-        color: Color(0xFF9C27B0),
-        icon: Icons.headphones_rounded), // purple – listen
-    _UnitStyle(
-        color: Color(0xFFFF9600),
-        icon: Icons.menu_book_rounded), // orange – read
-    _UnitStyle(
-        color: Color(0xFFFF4B4B), icon: Icons.edit_rounded), // red    – write
-    _UnitStyle(
-        color: Color(0xFFFFD700), icon: Icons.mic_rounded), // yellow – speak
-    _UnitStyle(
-        color: Color(0xFF58CC02),
-        icon: Icons.play_arrow_rounded), // green  – demo
+    _UnitStyle(color: Color(0xFF58CC02), icon: Icons.flag_rounded),        // green  – flag
+    _UnitStyle(color: Color(0xFF1CB0F6), icon: Icons.bar_chart_rounded),   // blue   – chart
+    _UnitStyle(color: Color(0xFF9C27B0), icon: Icons.headphones_rounded),  // purple – listen
+    _UnitStyle(color: Color(0xFFFF9600), icon: Icons.menu_book_rounded),   // orange – read
+    _UnitStyle(color: Color(0xFFFF4B4B), icon: Icons.edit_rounded),        // red    – write
+    _UnitStyle(color: Color(0xFFFFD700), icon: Icons.mic_rounded),         // yellow – speak
+    _UnitStyle(color: Color(0xFF58CC02), icon: Icons.play_arrow_rounded),  // green  – demo
   ];
 
   static const List<_UnitStyle> _ieltsStyles = [
@@ -217,69 +208,21 @@ class CourseUnitTile extends ViewModelWidget<CourseUnitViewModel> {
     if (_isProfessionals) {
       if (index == 0) {
         return const [
-          CourseModule(
-              id: 101,
-              sortOrder: 1,
-              name: 'እርስዎ የሚፈልጉትን ትክክለኛ ሥራ ማግኘት',
-              lessonsCount: 1),
-          CourseModule(
-              id: 102,
-              sortOrder: 2,
-              name: 'የራስ ግምገማዎች እና የሥራ ማስታወቂያዎችን መረዳት',
-              lessonsCount: 1),
-          CourseModule(
-              id: 103,
-              sortOrder: 3,
-              name: 'ሲቪ (CV) ወይም የሥራ ከንቲብ ማዘጋጀት',
-              lessonsCount: 1),
-          CourseModule(
-              id: 104,
-              sortOrder: 4,
-              name: 'የሥራ ደብዳቤ (Cover Letter) እንዴት እንደሚጻፍ',
-              lessonsCount: 1),
-          CourseModule(
-              id: 105,
-              sortOrder: 5,
-              name: 'ቃለ መጠይቅ (አለባበስ እና አመለካከት)',
-              lessonsCount: 1),
-          CourseModule(
-              id: 106,
-              sortOrder: 6,
-              name: 'ስለ ራስዎ ማውራት (የግል መረጃ እና የክህሎቶች እና የብቃት ማጠቃለያ)',
-              lessonsCount: 1),
+          CourseModule(id: 101, sortOrder: 1, name: 'እርስዎ የሚፈልጉትን ትክክለኛ ሥራ ማግኘት', lessonsCount: 1),
+          CourseModule(id: 102, sortOrder: 2, name: 'የራስ ግምገማዎች እና የሥራ ማስታወቂያዎችን መረዳት', lessonsCount: 1),
+          CourseModule(id: 103, sortOrder: 3, name: 'ሲቪ (CV) ወይም የሥራ ከንቲብ ማዘጋጀት', lessonsCount: 1),
+          CourseModule(id: 104, sortOrder: 4, name: 'የሥራ ደብዳቤ (Cover Letter) እንዴት እንደሚጻፍ', lessonsCount: 1),
+          CourseModule(id: 105, sortOrder: 5, name: 'ቃለ መጠይቅ (አለባበስ እና አመለካከት)', lessonsCount: 1),
+          CourseModule(id: 106, sortOrder: 6, name: 'ስለ ራስዎ ማውራት (የግል መረጃ እና የክህሎቶች እና የብቃት ማጠቃለያ)', lessonsCount: 1),
         ];
       } else {
         return const [
-          CourseModule(
-              id: 107,
-              sortOrder: 7,
-              name: 'ስለ ራስዎ ማውራት (ጥንካሬዎች እና ድክመቶች)',
-              lessonsCount: 1),
-          CourseModule(
-              id: 108,
-              sortOrder: 8,
-              name: 'ለምን እርስዎን ልንቀጥርዎ ይገባል እና ማንኛውም ጥያቄ አለዎት?',
-              lessonsCount: 1),
-          CourseModule(
-              id: 109,
-              sortOrder: 9,
-              name: 'ደሞዝዎን እንዴት እንደሚደራደሩ',
-              lessonsCount: 1),
-          CourseModule(
-              id: 110,
-              sortOrder: 10,
-              name: 'ከሥራ ባልደረቦችዎ ጋር በአካል መግባባት',
-              lessonsCount: 1),
-          CourseModule(
-              id: 111,
-              sortOrder: 11,
-              name: 'ከአለቃዎ ጋር በአካል መግባባት',
-              lessonsCount: 1),
-          CourseModule(
-              id: 112,
-              sortOrder: 12,
-              name: 'የበይነመረብ ግንኙነት (ስልክ፣ ኢሜይል እና ቪዲዮ ኮንፈረንስ)',
-              lessonsCount: 1),
+          CourseModule(id: 107, sortOrder: 7, name: 'ስለ ራስዎ ማውራት (ጥንካሬዎች እና ድክመቶች)', lessonsCount: 1),
+          CourseModule(id: 108, sortOrder: 8, name: 'ለምን እርስዎን ልንቀጥርዎ ይገባል እና ማንኛውም ጥያቄ አለዎት?', lessonsCount: 1),
+          CourseModule(id: 109, sortOrder: 9, name: 'ደሞዝዎን እንዴት እንደሚደራደሩ', lessonsCount: 1),
+          CourseModule(id: 110, sortOrder: 10, name: 'ከሥራ ባልደረቦችዎ ጋር በአካል መግባባት', lessonsCount: 1),
+          CourseModule(id: 111, sortOrder: 11, name: 'ከአለቃዎ ጋር በአካል መግባባት', lessonsCount: 1),
+          CourseModule(id: 112, sortOrder: 12, name: 'የበይነመረብ ግንኙነት (ስልክ፣ ኢሜይል እና ቪዲዮ ኮንፈረንስ)', lessonsCount: 1),
         ];
       }
     }
@@ -288,7 +231,7 @@ class CourseUnitTile extends ViewModelWidget<CourseUnitViewModel> {
 
   // ── Expanded: modules list ────────────────────────────────────────────────
   Widget _buildExpandedContent(
-      BuildContext context, CourseUnitViewModel viewModel) {
+          BuildContext context, CourseUnitViewModel viewModel) {
     if (viewModel.busy(index)) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 20),

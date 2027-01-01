@@ -2,19 +2,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:stacked/stacked.dart';
 import 'package:yimaru_app/ui/common/app_colors.dart';
-import 'package:yimaru_app/ui/common/enmus.dart';
 import 'package:yimaru_app/ui/common/translations/locale_keys.g.dart';
 
-import '../../widgets/retryable_content.dart';
 import 'account_privacy_viewmodel.dart';
 
 class AccountPrivacyView extends StackedView<AccountPrivacyViewModel> {
   const AccountPrivacyView({Key? key}) : super(key: key);
-
-  @override
-  void onViewModelReady(AccountPrivacyViewModel viewModel) {
-    viewModel.loadReminders();
-  }
 
   @override
   AccountPrivacyViewModel viewModelBuilder(BuildContext context) =>
@@ -32,12 +25,14 @@ class AccountPrivacyView extends StackedView<AccountPrivacyViewModel> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // ── Header: back arrow left + centered title ─────────────────
               Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
+                    // Centered title
                     Text(
                       LocaleKeys.account_and_privacy.tr(),
                       textAlign: TextAlign.center,
@@ -48,6 +43,7 @@ class AccountPrivacyView extends StackedView<AccountPrivacyViewModel> {
                         fontFamily: 'Aeonik',
                       ),
                     ),
+                    // Back button anchored left
                     Align(
                       alignment: Alignment.centerLeft,
                       child: GestureDetector(
@@ -70,6 +66,7 @@ class AccountPrivacyView extends StackedView<AccountPrivacyViewModel> {
                   ],
                 ),
               ),
+              // ── Content ─────────────────────────────────────────────────
               Expanded(
                 child: SingleChildScrollView(
                   padding:
@@ -78,8 +75,12 @@ class AccountPrivacyView extends StackedView<AccountPrivacyViewModel> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: 8),
+
+                      // ── Section: App / language settings ────────────────
                       _SectionHeader(title: LocaleKeys.app_settings.tr()),
                       const SizedBox(height: 10),
+
+                      // Language tile — full lavender/purple tinted background
                       _AccountListTile(
                         iconData: Icons.language_rounded,
                         iconBgColor: const Color(0xFFE8D5F0),
@@ -118,53 +119,17 @@ class AccountPrivacyView extends StackedView<AccountPrivacyViewModel> {
                             ),
                           ],
                         ),
-                        onTap: () async => await viewModel.navigateToLanguage(),
-                      ),
-                      const SizedBox(height: 10),
-                      RetryableContent(
-                        isLoading: viewModel
-                            .busy(AccountPrivacyViewModel.reminderLoadKey),
-                        hasError: viewModel.hasErrorForKey(
-                            AccountPrivacyViewModel.reminderLoadKey),
-                        onRetry: viewModel.loadReminders,
-                        builder: () => Column(
-                          children: [
-                            _AccountListTile(
-                              iconData: Icons.notifications_active_outlined,
-                              iconBgColor: const Color(0xFFE5F5FF),
-                              iconColor: const Color(0xFF1687C9),
-                              tileBgColor: Colors.white,
-                              title: LocaleKeys.automated_reminders.tr(),
-                              trailing: Switch.adaptive(
-                                value: viewModel.remindersEnabled ?? false,
-                                onChanged: viewModel.remindersEnabled == null ||
-                                        viewModel.busy(
-                                          AccountPrivacyViewModel
-                                              .reminderSaveKey,
-                                        )
-                                    ? null
-                                    : viewModel.setReminders,
-                              ),
-                            ),
-                            if (viewModel.hasErrorForKey(
-                                AccountPrivacyViewModel.reminderSaveKey))
-                              Padding(
-                                padding: const EdgeInsets.only(top: 8),
-                                child: Text(
-                                  LocaleKeys.reminder_save_failed.tr(),
-                                  style: const TextStyle(
-                                    color: AppColors.magenta38,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
+                        onTap: () async =>
+                            await viewModel.navigateToLanguage(),
                       ),
                       const SizedBox(height: 24),
+
+                      // ── Section: Legal & Info ────────────────────────────
                       _SectionHeader(
-                        title: LocaleKeys.legal_and_information.tr(),
-                      ),
+                          title: LocaleKeys.legal_and_information.tr()),
                       const SizedBox(height: 10),
+
+                      // Terms tile
                       _AccountListTile(
                         iconData: Icons.description_outlined,
                         iconBgColor: const Color(0xFFFFF3C4),
@@ -174,6 +139,8 @@ class AccountPrivacyView extends StackedView<AccountPrivacyViewModel> {
                         onTap: () async => await viewModel.navigateToTerms(),
                       ),
                       const SizedBox(height: 10),
+
+                      // Privacy tile
                       _AccountListTile(
                         iconData: Icons.shield_outlined,
                         iconBgColor: const Color(0xFFFFDDE6),
@@ -182,27 +149,6 @@ class AccountPrivacyView extends StackedView<AccountPrivacyViewModel> {
                         title: LocaleKeys.privacy_policy.tr(),
                         onTap: () async =>
                             await viewModel.navigateToPrivacyPolicy(),
-                      ),
-                      const SizedBox(height: 24),
-                      _SectionHeader(title: LocaleKeys.delete_account.tr()),
-                      const SizedBox(height: 10),
-                      _AccountListTile(
-                        iconData: Icons.delete_outline_rounded,
-                        iconBgColor: const Color(0xFFFFE6E6),
-                        iconColor: AppColors.magenta38,
-                        tileBgColor: const Color(0xFFFFF8F8),
-                        title: LocaleKeys.delete_account.tr(),
-                        trailing: viewModel.busy(StateObjects.accountDeletion)
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child:
-                                    CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : null,
-                        onTap: viewModel.busy(StateObjects.accountDeletion)
-                            ? null
-                            : () async => await viewModel.deleteAccount(),
                       ),
                       const SizedBox(height: 24),
                     ],
@@ -215,10 +161,13 @@ class AccountPrivacyView extends StackedView<AccountPrivacyViewModel> {
       );
 }
 
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title});
+// ─────────────────────────────────────────────────────────────────────────────
+// Private widgets
+// ─────────────────────────────────────────────────────────────────────────────
 
+class _SectionHeader extends StatelessWidget {
   final String title;
+  const _SectionHeader({required this.title});
 
   @override
   Widget build(BuildContext context) => Text(
@@ -233,6 +182,14 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _AccountListTile extends StatelessWidget {
+  final IconData iconData;
+  final Color iconBgColor;
+  final Color iconColor;
+  final Color tileBgColor;
+  final String title;
+  final Widget? trailing;
+  final GestureTapCallback? onTap;
+
   const _AccountListTile({
     required this.iconData,
     required this.iconBgColor,
@@ -242,14 +199,6 @@ class _AccountListTile extends StatelessWidget {
     this.trailing,
     this.onTap,
   });
-
-  final IconData iconData;
-  final Color iconBgColor;
-  final Color iconColor;
-  final Color tileBgColor;
-  final String title;
-  final Widget? trailing;
-  final GestureTapCallback? onTap;
 
   @override
   Widget build(BuildContext context) => GestureDetector(
@@ -266,6 +215,7 @@ class _AccountListTile extends StatelessWidget {
           ),
           child: Row(
             children: [
+              // Icon box
               Container(
                 width: 40,
                 height: 40,
@@ -276,6 +226,7 @@ class _AccountListTile extends StatelessWidget {
                 child: Icon(iconData, size: 20, color: iconColor),
               ),
               const SizedBox(width: 14),
+              // Title
               Expanded(
                 child: Text(
                   title,
@@ -287,6 +238,7 @@ class _AccountListTile extends StatelessWidget {
                   ),
                 ),
               ),
+              // Trailing: custom widget or default chevron
               trailing ??
                   const Icon(
                     Icons.keyboard_arrow_right_rounded,

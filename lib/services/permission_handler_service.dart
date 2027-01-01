@@ -15,24 +15,19 @@ class PermissionHandlerService {
     if (requestedPermission == Permission.mediaLibrary) {
       return await request(Permission.mediaLibrary);
     }
-    if (requestedPermission == Permission.microphone) {
-      return await request(Permission.microphone);
-    }
     return PermissionStatus.denied;
   }
 
   // Request permission
   Future<PermissionStatus> request(Permission permission) async {
-    PermissionStatus status = await permission.status;
+    if (await permission.isDenied) {
+      final PermissionStatus status = await permission.request();
 
-    if (status.isDenied) {
-      status = await permission.request();
+      if (status.isDenied || status.isPermanentlyDenied) {
+        showErrorToast('Permission Denied');
+      }
+      return status;
     }
-
-    if (!status.isGranted) {
-      showErrorToast('Permission Denied');
-    }
-
-    return status;
+    return PermissionStatus.granted;
   }
 }

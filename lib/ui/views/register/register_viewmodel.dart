@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:stacked/stacked.dart';
 import 'package:stacked_services/stacked_services.dart';
 import 'package:yimaru_app/app/app.router.dart';
@@ -15,26 +14,14 @@ import 'package:yimaru_app/ui/common/ui_helpers.dart';
 
 import '../../../app/app.locator.dart';
 import '../../../models/user.dart';
-import '../../../services/apple_auth_service.dart';
 import '../../../services/google_auth_service.dart';
 import '../../../services/localization_service.dart';
 import '../../../services/push_notification_service.dart';
 import '../../../services/status_checker_service.dart';
-import 'register_view.form.dart';
 
 class RegisterViewModel extends ReactiveViewModel
     with FormStateHelper
     implements FormViewModel {
-  RegisterViewModel({
-    void Function(String)? appleSuccessNotifier,
-    void Function(String)? appleErrorNotifier,
-  })  : _appleSuccessNotifier = appleSuccessNotifier ?? showSuccessToast,
-        _appleErrorNotifier = appleErrorNotifier ?? showErrorToast;
-
-  final void Function(String) _appleSuccessNotifier;
-
-  final void Function(String) _appleErrorNotifier;
-
   final _apiService = locator<ApiService>();
 
   final _statusChecker = locator<StatusCheckerService>();
@@ -42,8 +29,6 @@ class RegisterViewModel extends ReactiveViewModel
   final _navigationService = locator<NavigationService>();
 
   final _googleAuthService = locator<GoogleAuthService>();
-
-  final _appleAuthService = locator<AppleAuthService>();
 
   final _localizationService = locator<LocalizationService>();
 
@@ -55,14 +40,12 @@ class RegisterViewModel extends ReactiveViewModel
 
   @override
   List<ListenableServiceMixin> get listenableServices =>
-      [_googleAuthService, _appleAuthService, _localizationService];
+      [_googleAuthService, _localizationService];
 
   // Google user
   GoogleSignInAccount? get _googleUser => _googleAuthService.googleUser;
 
   GoogleSignInAccount? get googleUser => _googleUser;
-
-  bool get isAppleSignInAvailable => _appleAuthService.isSupported;
 
   // Languages
   Map<String, dynamic> get _selectedLanguage =>
@@ -79,12 +62,6 @@ class RegisterViewModel extends ReactiveViewModel
   bool _focusEmail = false;
 
   bool get focusEmail => _focusEmail;
-
-  bool _isAppleEmailLocked = false;
-
-  bool get isAppleEmailLocked => _isAppleEmailLocked;
-
-  String? _emailBeforeApple;
 
   // Password
   bool _length = false;
@@ -327,30 +304,6 @@ class RegisterViewModel extends ReactiveViewModel
   // Reset register with email screen
   void resetRegisterWithEmailScreen() {
     _focusEmail = false;
-    _isAppleEmailLocked = false;
-    _emailBeforeApple = null;
-    rebuildUi();
-  }
-
-  void _lockAppleEmail(String? email) {
-    _emailBeforeApple = emailValue;
-    final normalizedEmail = email?.trim();
-    if (normalizedEmail != null && normalizedEmail.isNotEmpty) {
-      emailValue = normalizedEmail;
-    }
-    _focusEmail = false;
-    _isAppleEmailLocked = true;
-    FocusManager.instance.primaryFocus?.unfocus();
-    rebuildUi();
-  }
-
-  void _restoreEmailAfterAppleFailure() {
-    if (!_isAppleEmailLocked) return;
-
-    final previousEmail = _emailBeforeApple;
-    _emailBeforeApple = null;
-    _isAppleEmailLocked = false;
-    emailValue = previousEmail ?? '';
     rebuildUi();
   }
 
@@ -477,74 +430,6 @@ class RegisterViewModel extends ReactiveViewModel
     }
   }
 
-  // Register with Apple
-  Future<void> registerWithApple() async => await runBusyFuture(_appleLogin(),
-      busyObject: StateObjects.registerWithApple);
-
-  Future<void> _appleLogin() async {
-    var completed = false;
-
-    try {
-      if (!await _statusChecker.checkConnection()) return;
-
-      await _appleAuthService.appleAuth();
-
-      final credential = _appleAuthService.appleCredential;
-      final identityToken = credential?.identityToken;
-
-      if (identityToken == null || identityToken.isEmpty) {
-        _appleErrorNotifier('Apple login failed. Please try again.');
-        return;
-      }
-
-      _lockAppleEmail(_appleAuthService.emailForDisplay);
-
-      final appleName = [credential?.givenName, credential?.familyName]
-          .whereType<String>()
-          .map((part) => part.trim())
-          .where((part) => part.isNotEmpty)
-          .join(' ');
-
-      Map<String, dynamic> data = {
-        'id_token': identityToken,
-        'email': credential?.email,
-        'first_name': credential?.givenName,
-        'last_name': credential?.familyName,
-      };
-
-      data.removeWhere((_, value) => value == null || value == '');
-
-      Map<String, dynamic> response = await _apiService.appleAuth(data);
-
-      if (response['status'] == ResponseStatus.success) {
-        User user = response['data'] as User;
-        Map<String, dynamic> data = {
-          'userId': user.userId,
-          'accessToken': user.accessToken,
-          'refreshToken': user.refreshToken
-        };
-        await _authenticationService.saveUserCredential(
-          data,
-          onboardingName: appleName,
-        );
-        clearUserData();
-        await replaceWithStartUp();
-        completed = true;
-        _appleSuccessNotifier(response['message']);
-      } else {
-        _appleErrorNotifier(response['message']);
-      }
-    } on SignInWithAppleAuthorizationException catch (error) {
-      if (error.code != AuthorizationErrorCode.canceled) {
-        _appleErrorNotifier('Apple login failed. Please try again.');
-      }
-    } catch (_) {
-      _appleErrorNotifier('Apple login failed. Please try again.');
-    } finally {
-      if (!completed) _restoreEmailAfterAppleFailure();
-    }
-  }
-
   Future<void> verifyOtp() async =>
       await runBusyFuture(_verifyOtp(), busyObject: StateObjects.verifyOtp);
 
@@ -576,13 +461,6 @@ class RegisterViewModel extends ReactiveViewModel
 
   // Register device
   Future<void> _registerDevice() async {
-    if (Platform.isAndroid || Platform.isIOS) {
-      final userId = _authenticationService.user?.userId;
-      if (userId != null) {
-        _pushNotificationService.syncDeviceTokenForSession(userId);
-      }
-      return;
-    }
     String? token = await _pushNotificationService.getDeviceToken();
 
     if (token != null) {

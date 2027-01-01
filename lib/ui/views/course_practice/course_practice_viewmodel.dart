@@ -12,7 +12,6 @@ import '../../../app/app.locator.dart';
 import '../../../models/practice_question.dart';
 import '../../../models/user.dart';
 import '../../../services/api_service.dart';
-import '../../../services/premium_purchase_service.dart';
 import '../../../services/audio_player_service.dart';
 import '../../../services/authentication_service.dart';
 import '../../../services/cache_image_service.dart';
@@ -22,6 +21,7 @@ import '../../../services/voice_recorder_service.dart';
 import '../../common/app_colors.dart';
 import '../../common/enmus.dart';
 import '../../common/helper_functions.dart';
+import '../../common/ui_helpers.dart';
 
 class CoursePracticeViewModel extends ReactiveViewModel
     with FormStateHelper
@@ -147,9 +147,6 @@ class CoursePracticeViewModel extends ReactiveViewModel
   List<CoursePractice> _practices = [];
 
   List<CoursePractice> get practices => _practices;
-
-  int? _practiceParentId;
-  String? _practiceParentKind;
 
   // Practice questions
   String? _refreshedUrl;
@@ -1056,19 +1053,17 @@ class CoursePracticeViewModel extends ReactiveViewModel
 
   Future<void> _stopAudio() async => await _audioPlayerService.stop();
 
-  Future<bool> startRecording() async => await runBusyFuture(
-        _startRecording(),
-        busyObject: StateObjects.recordCoursePracticeAnswer,
-      );
+  Future<void> startRecording() async => await runBusyFuture(_startRecording(),
+      busyObject: StateObjects.recordCoursePracticeAnswer);
 
-  Future<bool> _startRecording() async {
+  Future<void> _startRecording() async {
     await _audioPlayerService.stop();
-    return _voiceRecorderService.startRecording();
+    await _voiceRecorderService.startRecording();
   }
 
   // Play practice audio
   void _listenToAudio() {
-    _audioPlayerService.stateStream.listen((state) async {
+    _audioPlayerService.stateStream.listen((state) {
       if (PlayerState.completed == state) {
         if (_isSpeaking) {
           // _isSpeaking = false;
@@ -1174,6 +1169,15 @@ class CoursePracticeViewModel extends ReactiveViewModel
         barrierDismissible: true,
         cancelTitleColor: kcDarkGrey,
         buttonTitleColor: kcPrimaryColor,
+      );
+
+  Future<void> showPurchaseDialog() async => await _dialogService.showDialog(
+        barrierDismissible: true,
+        cancelTitleColor: kcDarkGrey,
+        title: LocaleKeys.notice.tr(),
+        buttonTitleColor: kcPrimaryColor,
+        buttonTitle: LocaleKeys.close.tr(),
+        description: LocaleKeys.ios_purchase.tr(),
       );
 
   // Set highlight
@@ -1715,8 +1719,8 @@ class CoursePracticeViewModel extends ReactiveViewModel
   Future<void> navigateToPdf(String url) async =>
       await _navigationService.navigateToPdfView(url: url);
 
-  Future<void> navigateToCourseSubscription(SubscriptionType type, {BuildContext? context}) =>
-      locator<PremiumPurchaseService>().open(type, context: context);
+  Future<void> navigateToCourseSubscription(SubscriptionType type) async =>
+      await _navigationService.navigateToSubscriptionView(type: type);
 
   // Remote api call
 
@@ -1728,9 +1732,6 @@ class CoursePracticeViewModel extends ReactiveViewModel
 
   Future<void> _getCoursePractices(
       {required int id, required CoursePractices practice}) async {
-    final generation = _authenticationService.sessionGeneration;
-    _practiceParentId = null;
-    _practiceParentKind = null;
     if (await _statusChecker.checkConnection()) {
       if (practice == CoursePractices.courseCatalog) {
         _practices = await _apiService.getCourseCatalogPractices(id);
@@ -1738,19 +1739,6 @@ class CoursePracticeViewModel extends ReactiveViewModel
         _practices = await _apiService.getCourseUnitPractices(id);
       } else {
         _practices = await _apiService.getCourseLessonPractices(id);
-      }
-      // The shared completion API now sends its body. Preserve the location
-      // opened by the learner here too, rather than a reused practice's first link.
-      if (disposed || generation != _authenticationService.sessionGeneration) {
-        return;
-      }
-      if (id > 0 && _practices.isNotEmpty) {
-        _practiceParentId = id;
-        _practiceParentKind = practice == CoursePractices.courseCatalog
-            ? 'CATALOG_COURSE'
-            : practice == CoursePractices.unit
-                ? 'UNIT'
-                : 'LESSON';
       }
     }
   }
@@ -1808,14 +1796,11 @@ class CoursePracticeViewModel extends ReactiveViewModel
           busyObject: StateObjects.paymentStatus);
 
   Future<void> _updatePaymentStatus() async {
-    final generation = _authenticationService.sessionGeneration;
     Map<String, dynamic> response = {};
 
     response = await _apiService.getProfileData(_user?.userId);
 
-    if (!disposed &&
-        generation == _authenticationService.sessionGeneration &&
-        response['status'] == ResponseStatus.success) {
+    if (response['status'] == ResponseStatus.success) {
       User user = response['data'] as User;
       await _authenticationService.saveUserData(user);
     }
@@ -1827,11 +1812,10 @@ class CoursePracticeViewModel extends ReactiveViewModel
           busyObject: StateObjects.completeCoursePractice);
 
   Future<void> _completeCoursePractice(CoursePractice practice) async {
-    if (_practiceParentId == null || _practiceParentKind == null) return;
     if (await _statusChecker.checkConnection()) {
       Map<String, dynamic> data = {
-        'parent_id': _practiceParentId,
-        'parent_kind': _practiceParentKind,
+        'parent_id': practice.parents?.first.parentId ?? 0,
+        'parent_kind': practice.parents?.first.parentKind?.toUpperCase() ?? ''
       };
       await stopAudio();
       await _apiService.completePractice(data: data, id: practice.id ?? 0);
@@ -1839,6 +1823,41 @@ class CoursePracticeViewModel extends ReactiveViewModel
     }
   }
 
+  // Update  profile
+  Future<void> updateProfile(String phoneNumber) async =>
+      await runBusyFuture(_updateProfile(phoneNumber),
+          busyObject: StateObjects.profileUpdate);
+
+  Future<void> _updateProfile(String phoneNumber) async {
+    Map<String, dynamic> data = {
+      'gender': user?.gender,
+      'region': user?.region,
+      'country': user?.country,
+      'phone_number': phoneNumber,
+      'last_name': user?.lastName,
+      'first_name': user?.firstName,
+      'occupation': user?.occupation,
+      'birth_day': DateFormat('yyyy-MM-dd').format(DateTime.now()),
+    };
+
+    if (await _statusChecker.checkConnection()) {
+      Map<String, dynamic> response = await _apiService.completeProfile(data);
+      if (response['status'] == ResponseStatus.success) {
+        await _authenticationService.updateUserData(data);
+        pop();
+        showSuccessToast(response['message']);
+      } else {
+        showErrorToast(response['message']);
+      }
+    }
+  }
+
+  // Ios checkout
+  Future<void> iosCheckout(Map<String, dynamic> data) async {
+    if (await _statusChecker.checkConnection()) {
+      await _apiService.iosCheckout(data);
+    }
+  }
 // Refresh url
 /*Future<String?> getRefreshedUrl(String value) async {
     final String? refreshedUrl = await _courseService.refreshObject(value);

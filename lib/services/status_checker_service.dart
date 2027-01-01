@@ -17,11 +17,6 @@ class StatusCheckerService {
 
   // Developer mode
   Future<void> checkDeveloperMode() async {
-    if (kDebugMode) {
-      _isDeveloperModeEnabled = false;
-      return;
-    }
-
     try {
       _isDeveloperModeEnabled = await SafeDevice.isDevelopmentModeEnable;
     } catch (e) {

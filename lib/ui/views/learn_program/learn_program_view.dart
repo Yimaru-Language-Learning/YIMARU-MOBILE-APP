@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../widgets/retryable_content.dart';
 import 'package:stacked/stacked.dart';
 import 'package:yimaru_app/models/learn_program.dart';
 
@@ -86,13 +85,9 @@ class LearnProgramView extends StackedView<LearnProgramViewModel> {
       );
 
   Widget _buildListViewBuilder(LearnProgramViewModel viewModel) =>
-      RetryableContent(
-        isLoading: viewModel.busy(StateObjects.learnPrograms),
-        hasError: viewModel.hasErrorForKey(StateObjects.learnPrograms),
-        onRetry: () => viewModel.getLearnPrograms(),
-        loading: _buildProgressIndicator(),
-        builder: () => _buildListView(viewModel),
-      );
+      viewModel.busy(StateObjects.learnPrograms)
+          ? _buildProgressIndicator()
+          : _buildListView(viewModel);
 
   Widget _buildProgressIndicator() => const Center(
         child: CustomCircularProgressIndicator(color: kcPrimaryColor),
@@ -107,7 +102,6 @@ class LearnProgramView extends StackedView<LearnProgramViewModel> {
           index: index,
           program: viewModel.learnPrograms[index],
           onTap: () async => await viewModel.navigateToLearnCourse(
-              context: context,
               first: index == 0, id: viewModel.learnPrograms[index].id ?? 0),
         ),
       );

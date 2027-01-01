@@ -10,6 +10,7 @@ import '../../../models/course_module.dart';
 import '../../common/app_colors.dart';
 import '../../common/enmus.dart';
 import '../../common/translations/locale_keys.g.dart';
+import '../../common/ui_helpers.dart';
 import '../../widgets/custom_circular_progress_indicator.dart';
 import 'course_module_viewmodel.dart';
 

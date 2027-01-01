@@ -140,8 +140,6 @@ String kLessonProgressUrl = 'api/v1/progress/videos';
 
 String kGoogleAuthUrl = 'api/v1/auth/google/android';
 
-String kAppleAuthUrl = 'api/v1/auth/apple';
-
 String kCourseProgressUrl = 'api/v1/progress/courses';
 
 String kLearnSubcategoriesUrl = 'human-language/sub-categories';

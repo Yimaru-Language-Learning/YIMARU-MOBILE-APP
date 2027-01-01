@@ -1,6 +1,4 @@
 import 'package:stacked/stacked.dart';
-import 'package:flutter/widgets.dart';
-import '../../common/retryable_load.dart';
 import 'package:stacked_services/stacked_services.dart';
 import 'package:yimaru_app/app/app.router.dart';
 import 'package:yimaru_app/models/learn_program.dart';
@@ -52,23 +50,19 @@ class LearnProgramViewModel extends ReactiveViewModel {
       await _navigationService.navigateToNotificationView();
 
   Future<void> navigateToLearnCourse(
-      {required int id, required bool first, BuildContext? context}) async {
-    // Browsing the hierarchy is not a purchase action. Paywall lessons/practices.
-    await _navigationService.navigateToLearnCourseView(id: id, first: first);
-  }
+          {required int id, required bool first}) async =>
+      _navigationService.navigateToLearnCourseView(id: id, first: first);
 
   // Remote api call
 
   // Learn programs
   Future<void> getLearnPrograms() async =>
-      await runReadLoad(() => _getLearnPrograms(),
+      await runBusyFuture(_getLearnPrograms(),
           busyObject: StateObjects.learnPrograms);
 
   Future<void> _getLearnPrograms() async {
     if (await _statusChecker.checkConnection()) {
       await _learnService.getLearnPrograms();
-    } else {
-      throw StateError('No internet connection');
     }
   }
 }

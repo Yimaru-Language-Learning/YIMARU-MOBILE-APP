@@ -12,30 +12,14 @@ import 'package:yimaru_app/services/push_notification_service.dart';
 import 'package:yimaru_app/services/referral_service.dart';
 import 'package:yimaru_app/ui/common/translations/codegen_loader.g.dart';
 import 'firebase_options.dart';
-import 'services/lesson_realtime_service.dart';
-import 'services/reminder_activity_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await setupLocator();
-  locator<LessonRealtimeService>().initialize();
-  locator<ReminderActivityService>().initialize();
-  try {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  } catch (e) {
-    debugPrint('Firebase init error: $e');
-  }
-  try {
-    await locator<PushNotificationService>().initialize();
-  } catch (e) {
-    debugPrint('PushNotificationService init error: $e');
-  }
-  try {
-    await locator<ReferralService>().initialize();
-  } catch (e) {
-    debugPrint('ReferralService init error: $e');
-  }
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await locator<PushNotificationService>().initialize();
+  await locator<ReferralService>().initialize();
   await EasyLocalization.ensureInitialized();
   setupDialogUi();
   setupBottomSheetUi();
@@ -68,7 +52,6 @@ class MainApp extends StatelessWidget {
 
   Widget _buildMaterialApp(BuildContext context) => MaterialApp(
         locale: context.locale,
-        debugShowCheckedModeBanner: false,
         initialRoute: Routes.startupView,
         theme: ThemeData(fontFamily: 'Aeonik'),
         navigatorKey: StackedService.navigatorKey,

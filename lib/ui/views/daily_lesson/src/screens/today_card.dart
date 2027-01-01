@@ -73,8 +73,7 @@ class _TodayLessonCardState extends State<TodayLessonCard> with WidgetsBindingOb
   Future<void> _openDay(int n) async {
     final c = course!, p = progress!;
     final replay = n <= p.lastDay;
-    final replayKind = replay ? (n == p.lessonDay && p.doneToday ? 'same_day' : 'earlier_day') : null;
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => DailyLessonPage(course: c, day: c.day(n), replay: replay, replayKind: replayKind)));
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => DailyLessonPage(course: c, day: c.day(n), replay: replay)));
     await _load();
     widget.onProgressChanged?.call();
   }

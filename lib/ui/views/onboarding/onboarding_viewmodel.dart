@@ -4,7 +4,6 @@ import 'package:stacked_services/stacked_services.dart';
 import 'package:yimaru_app/app/app.router.dart';
 import '../../../app/app.locator.dart';
 import '../../../models/field_option.dart';
-import '../../../services/authentication_service.dart';
 import '../../../services/google_auth_service.dart';
 import '../../../services/localization_service.dart';
 import '../../../services/onboarding_service.dart';
@@ -18,8 +17,6 @@ class OnboardingViewModel extends ReactiveViewModel
 
   final _googleAuthService = locator<GoogleAuthService>();
 
-  final _authenticationService = locator<AuthenticationService>();
-
   final _onboardingService = locator<OnboardingService>();
 
   final _localizationService = locator<LocalizationService>();
@@ -32,9 +29,6 @@ class OnboardingViewModel extends ReactiveViewModel
   GoogleSignInAccount? get _googleUser => _googleAuthService.googleUser;
 
   GoogleSignInAccount? get googleUser => _googleUser;
-
-  String get initialFullName =>
-      _authenticationService.onboardingName ?? googleUser?.displayName ?? '';
 
   // Languages
   Map<String, dynamic> get _selectedLanguage =>
@@ -66,6 +60,25 @@ class OnboardingViewModel extends ReactiveViewModel
 
   FieldOption? get selectedEducationalBackground =>
       _selectedEducationalBackground;
+
+  // Gender
+  final List<String> _gendersEn = [
+    'Male',
+    'Female',
+  ];
+
+  List<String> get gendersEn => _gendersEn;
+
+  final List<String> _gendersAm = [
+    'ወንድ',
+    'ሴት',
+  ];
+
+  List<String> get gendersAm => _gendersAm;
+
+  String? _selectedGender;
+
+  String? get selectedGender => _selectedGender;
 
   // Age group
   List<FieldOption> get _ageGroups => _onboardingService.ageGroups;
@@ -155,6 +168,14 @@ class OnboardingViewModel extends ReactiveViewModel
 
   bool isSelectedEducationalBackground(FieldOption value) =>
       _selectedEducationalBackground == value;
+
+  // Gender
+  void setSelectedGender(String gender) {
+    _selectedGender = gender;
+    rebuildUi();
+  }
+
+  bool isSelectedGender(String value) => _selectedGender == value;
 
   // Age group
   void setSelectedAgeGroup(FieldOption value) {
@@ -264,6 +285,12 @@ class OnboardingViewModel extends ReactiveViewModel
   // Reset full name form screen
   void resetFullNameFormScreen() {
     _focusFullName = false;
+    rebuildUi();
+  }
+
+  // Reset gender form screen
+  void resetGenderFormScreen() {
+    _selectedGender = null;
     rebuildUi();
   }
 

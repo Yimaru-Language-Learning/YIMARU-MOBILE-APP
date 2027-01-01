@@ -1,6 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import '../../widgets/retryable_content.dart';
 import 'package:stacked/stacked.dart';
 import 'package:yimaru_app/models/course_catalog.dart';
 import 'package:yimaru_app/ui/common/translations/locale_keys.g.dart';
@@ -8,7 +7,9 @@ import 'package:yimaru_app/ui/widgets/course_catalog_tile.dart';
 
 import '../../common/app_colors.dart';
 import '../../common/enmus.dart';
+import '../../common/ui_helpers.dart';
 import '../../widgets/custom_circular_progress_indicator.dart';
+import '../../widgets/finish_practice_sheet.dart';
 import 'course_catalog_viewmodel.dart';
 
 class CourseCatalogView extends StackedView<CourseCatalogViewModel> {
@@ -20,12 +21,23 @@ class CourseCatalogView extends StackedView<CourseCatalogViewModel> {
     required CourseCatalogViewModel viewModel,
   }) async {
     await viewModel.navigateToCoursePractice(
-        context: context,
         id: course.id ?? 0,
         type: course.category == 'IELTS'
             ? SubscriptionType.ielts
             : SubscriptionType.duolingo);
   }
+
+  Future<void> _showSheet({
+    required BuildContext context,
+    required PracticeReason practice,
+    required CourseCatalogViewModel viewModel,
+  }) async =>
+      await showModalBottomSheet(
+        context: context,
+        backgroundColor: kcTransparent,
+        builder: (_) =>
+            FinishPracticeSheet(practice: practice, onTap: viewModel.pop),
+      );
 
   @override
   void onViewModelReady(CourseCatalogViewModel viewModel) async {
@@ -130,17 +142,14 @@ class CourseCatalogView extends StackedView<CourseCatalogViewModel> {
         ),
       );
 
+  // ── List ──────────────────────────────────────────────────────────────────
   Widget _buildListState(
           BuildContext context, CourseCatalogViewModel viewModel) =>
-      RetryableContent(
-        isLoading: viewModel.busy(StateObjects.courseCatalogs),
-        hasError: viewModel.hasErrorForKey(StateObjects.courseCatalogs),
-        onRetry: viewModel.getCourseCatalogs,
-        loading: const Center(
-          child: CustomCircularProgressIndicator(color: kcPrimaryColor),
-        ),
-        builder: () => _buildList(context, viewModel),
-      );
+      viewModel.busy(StateObjects.courseCatalogs)
+          ? const Center(
+              child: CustomCircularProgressIndicator(color: kcPrimaryColor),
+            )
+          : _buildList(context, viewModel);
 
   Widget _buildList(BuildContext context, CourseCatalogViewModel viewModel) {
     final catalogs = List<CourseCatalog>.from(viewModel.catalogs);
@@ -167,23 +176,19 @@ class CourseCatalogView extends StackedView<CourseCatalogViewModel> {
           catalog: catalog,
           onCourseTap: () async {
             if (catalog.id == null) return;
-            final isProf =
-                (catalog.name ?? '').toLowerCase().contains('prof') ||
-                    (catalog.category ?? '').toLowerCase().contains('prof');
+            final isProf = (catalog.name ?? '').toLowerCase().contains('prof') ||
+                (catalog.category ?? '').toLowerCase().contains('prof');
             await viewModel.navigateToCourseUnit(
               catalog: catalog,
               type: catalog.category == 'IELTS'
                   ? SubscriptionType.ielts
-                  : (isProf
-                      ? SubscriptionType.learn
-                      : SubscriptionType.duolingo),
+                  : (isProf ? SubscriptionType.learn : SubscriptionType.duolingo),
             );
           },
           onPracticeTap: () async {
             if (catalog.id == null) return;
-            final isProf =
-                (catalog.name ?? '').toLowerCase().contains('prof') ||
-                    (catalog.category ?? '').toLowerCase().contains('prof');
+            final isProf = (catalog.name ?? '').toLowerCase().contains('prof') ||
+                (catalog.category ?? '').toLowerCase().contains('prof');
             if (isProf) {
               await viewModel.navigateToCourseUnit(
                 catalog: catalog,

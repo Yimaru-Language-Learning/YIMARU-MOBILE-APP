@@ -30,8 +30,8 @@ class RegisterWithEmailScreen extends ViewModelWidget<RegisterViewModel> {
 
   @override
   Widget build(BuildContext context, RegisterViewModel viewModel) {
-    final bool isFilled =
-        emailController.text.isNotEmpty && !viewModel.hasEmailValidationMessage;
+    final bool isFilled = emailController.text.isNotEmpty &&
+        !viewModel.hasEmailValidationMessage;
 
     return Scaffold(
       backgroundColor: const Color(0xFF6E1665),
@@ -131,7 +131,8 @@ class RegisterWithEmailScreen extends ViewModelWidget<RegisterViewModel> {
                                 isFilled ? () => _addUserData(viewModel) : null,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.magenta38,
-                              disabledBackgroundColor: const Color(0xFFF3E8FF),
+                              disabledBackgroundColor:
+                                  const Color(0xFFF3E8FF),
                               elevation: 0,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14),
@@ -163,8 +164,7 @@ class RegisterWithEmailScreen extends ViewModelWidget<RegisterViewModel> {
                             style: OutlinedButton.styleFrom(
                               backgroundColor: Colors.white,
                               side: BorderSide(
-                                color:
-                                    AppColors.neutral84.withValues(alpha: 0.7),
+                                color: AppColors.neutral84.withValues(alpha: 0.7),
                                 width: 1.2,
                               ),
                               shape: RoundedRectangleBorder(

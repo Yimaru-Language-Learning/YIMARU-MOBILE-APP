@@ -45,10 +45,7 @@ android {
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
                 storePassword = keystoreProperties.getProperty("storePassword")
-                // Use the external upload key when Makefile release builds request it.
-                val storePath = providers.environmentVariable("YIMARU_UPLOAD_KEYSTORE").orNull
-                    ?: keystoreProperties.getProperty("storeFile")
-                storeFile = storePath?.let { file(it) }
+                storeFile = keystoreProperties.getProperty("storeFile")?.let { file(it) }
             }
         }
     }
@@ -60,7 +57,7 @@ android {
             ndk {
                 debugSymbolLevel = "none"
             }
-            signingConfigs.findByName("release")?.let { signingConfig = it }
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
             )

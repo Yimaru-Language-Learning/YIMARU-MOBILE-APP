@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:stacked/stacked.dart';
 import 'package:stacked_services/stacked_services.dart';
@@ -12,9 +14,9 @@ import '../../../services/api_service.dart';
 import '../../../services/image_downloader_service.dart';
 import '../../../services/in_app_update_service.dart';
 import '../../../services/localization_service.dart';
-import '../../../services/push_notification_service.dart';
 import '../../../services/status_checker_service.dart';
 import '../../../services/referral_service.dart';
+import '../../../services/push_notification_service.dart';
 import '../../common/enmus.dart';
 
 class StartupViewModel extends ReactiveViewModel {
@@ -63,10 +65,8 @@ class StartupViewModel extends ReactiveViewModel {
     } else {
       if (loggedIn) {
         await _authenticationService.getUser();
-        final userId = _user?.userId;
-        if (userId != null) {
-          _pushNotificationService.syncDeviceTokenForSession(userId);
-        }
+        await _syncDeviceToken();
+        _pushNotificationService.listenForTokenRefresh(_registerToken);
         await _getProfileStatus();
         await _referralService.attributePendingIfAny();
       } else {
@@ -74,6 +74,24 @@ class StartupViewModel extends ReactiveViewModel {
         await _navigationService.replaceWithLoginView();
       }
     }
+  }
+
+  Future<void> _syncDeviceToken() async {
+    try {
+      final token = await _pushNotificationService.getDeviceToken();
+      if (token != null && token.isNotEmpty) {
+        await _registerToken(token);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _registerToken(String token) async {
+    try {
+      await _apiService.registerDevice({
+        'device_token': token,
+        'platform': Platform.isAndroid ? 'android' : 'ios',
+      });
+    } catch (_) {}
   }
 
   // Navigation

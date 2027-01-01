@@ -9,7 +9,6 @@ import 'package:yimaru_app/app/app.router.dart';
 import 'package:yimaru_app/models/user.dart';
 
 import '../../../services/api_service.dart';
-import '../../../services/apple_auth_service.dart';
 import '../../../services/authentication_service.dart';
 import '../../../services/google_auth_service.dart';
 import '../../../services/localization_service.dart';
@@ -30,8 +29,6 @@ class LoginViewModel extends ReactiveViewModel
 
   final _googleAuthService = locator<GoogleAuthService>();
 
-  final _appleAuthService = locator<AppleAuthService>();
-
   final _localizationService = locator<LocalizationService>();
 
   final _authenticationService = locator<AuthenticationService>();
@@ -42,14 +39,12 @@ class LoginViewModel extends ReactiveViewModel
 
   @override
   List<ListenableServiceMixin> get listenableServices =>
-      [_googleAuthService, _appleAuthService, _localizationService];
+      [_googleAuthService, _localizationService];
 
   // Google user
   GoogleSignInAccount? get _googleUser => _googleAuthService.googleUser;
 
   GoogleSignInAccount? get googleUser => _googleUser;
-
-  bool get isAppleSignInAvailable => _appleAuthService.isSupported;
 
   // Languages
   Map<String, dynamic> get _selectedLanguage =>
@@ -252,59 +247,6 @@ class LoginViewModel extends ReactiveViewModel
     }
   }
 
-  // Sign-in with Apple
-  Future<void> _appleAuth() async {
-    if (await _statusChecker.checkConnection()) {
-      await _appleAuthService.appleAuth();
-
-      final credential = _appleAuthService.appleCredential;
-      final identityToken = credential?.identityToken;
-
-      if (identityToken == null || identityToken.isEmpty) {
-        showErrorToast('Apple login failed. Please try again.');
-        return;
-      }
-
-      Map<String, dynamic> data = {
-        'id_token': identityToken,
-        'email': credential?.email,
-        'first_name': credential?.givenName,
-        'last_name': credential?.familyName,
-      };
-
-      data.removeWhere((_, value) => value == null || value == '');
-
-      Map<String, dynamic> response = await _apiService.appleAuth(data);
-
-      if (response['status'] == ResponseStatus.success) {
-        final appleName = [credential?.givenName, credential?.familyName]
-            .whereType<String>()
-            .map((part) => part.trim())
-            .where((part) => part.isNotEmpty)
-            .join(' ');
-        User user = response['data'] as User;
-        Map<String, dynamic> data = {
-          'userId': user.userId,
-          'accessToken': user.accessToken,
-          'refreshToken': user.refreshToken
-        };
-        await _authenticationService.saveUserCredential(
-          data,
-          onboardingName: appleName,
-        );
-        await _registerDevice();
-        clearUserData();
-        await replaceWithStartUp();
-        showSuccessToast(response['message']);
-      } else {
-        showErrorToast(response['message']);
-      }
-    }
-  }
-
-  Future<void> signInWithApple() async => await runBusyFuture(_appleAuth(),
-      busyObject: StateObjects.loginWithApple);
-
   // Login with phone
   Future<void> loginWithPhoneNumber() async =>
       await runBusyFuture(_loginWithPhoneNumber(),
@@ -351,14 +293,6 @@ class LoginViewModel extends ReactiveViewModel
 
   // Register device
   Future<void> _registerDevice() async {
-    if (Platform.isAndroid || Platform.isIOS) {
-      // Register after saving credentials without blocking login on APNs/FCM.
-      final userId = _authenticationService.user?.userId;
-      if (userId != null) {
-        _pushNotificationService.syncDeviceTokenForSession(userId);
-      }
-      return;
-    }
     String? token = await _pushNotificationService.getDeviceToken();
     if (token != null) {
       Map<String, dynamic> deviceData = {

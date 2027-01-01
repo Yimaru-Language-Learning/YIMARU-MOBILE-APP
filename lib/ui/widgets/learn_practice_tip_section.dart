@@ -61,14 +61,10 @@ class LearnPracticeTipSection extends ViewModelWidget<LearnPracticeViewModel> {
               ),
             )
           else ...[
-            _buildBulletPoint(
-                'Speak in full sentences instead of short phrases.'),
-            _buildBulletPoint(
-                'Keep a steady pace, not too fast and not too slow.'),
-            _buildBulletPoint(
-                'Use varied vocabulary to make your answers richer.'),
-            _buildBulletPoint(
-                'Pause naturally instead of using fillers like "um" or "uh".'),
+            _buildBulletPoint('Speak in full sentences instead of short phrases.'),
+            _buildBulletPoint('Keep a steady pace, not too fast and not too slow.'),
+            _buildBulletPoint('Use varied vocabulary to make your answers richer.'),
+            _buildBulletPoint('Pause naturally instead of using fillers like "um" or "uh".'),
           ],
         ],
       ),

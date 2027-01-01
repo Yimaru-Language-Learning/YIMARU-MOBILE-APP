@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:stacked/stacked.dart';
@@ -10,8 +8,10 @@ import 'package:yimaru_app/ui/common/enmus.dart';
 import 'package:yimaru_app/ui/common/translations/locale_keys.g.dart';
 import 'package:yimaru_app/ui/views/course_module/course_module_viewmodel.dart';
 import 'package:yimaru_app/ui/widgets/course_lesson_tile.dart';
+import 'package:yimaru_app/ui/widgets/finish_practice_sheet.dart';
 
 import '../common/app_colors.dart';
+import '../common/ui_helpers.dart';
 
 class CourseModuleTileLarge extends ViewModelWidget<CourseModuleViewModel> {
   final bool first;
@@ -50,63 +50,63 @@ class CourseModuleTileLarge extends ViewModelWidget<CourseModuleViewModel> {
     return AppColors.chartreuse40;
   }
 
+  // ── Access logic (unchanged) ──────────────────────────────────────────────
   Future<void> _onPractice({
     required int index,
     required CourseLesson lesson,
     required BuildContext context,
     required CourseModuleViewModel viewModel,
   }) async =>
-      await viewModel.navigateToCoursePractice(
-        type: type,
-        id: lesson.id ?? 0,
-        context: context,
-      );
+      await viewModel.navigateToCoursePractice(type: type, id: lesson.id ?? 0);
 
-  Future<void> _onVideo(
-      {required int index,
-      required CourseLesson lesson,
-      required BuildContext context,
-      required CourseModuleViewModel viewModel}) async {
-    // The shared iOS gate honors inherited tiers and refreshes stale local
-    // subscription flags. Keep the existing Android path below unchanged.
-    if (Platform.isIOS && lesson.effectiveAccessTier != null) {
-      await viewModel.navigateToCourseLessonDetail(
-          type: type, lesson: lesson, context: context);
-      return;
-    }
+  Future<void> _onVideo({
+    required int index,
+    required CourseLesson lesson,
+    required BuildContext context,
+    required CourseModuleViewModel viewModel,
+  }) async {
     if (type == SubscriptionType.duolingo) {
       if (viewModel.user?.duolingo ?? false) {
         await viewModel.navigateToCourseLessonDetail(
-            type: type, lesson: lessons[index], context: context);
+            type: type, lesson: lessons[index]);
       } else {
         if (lesson.accessTier?.toUpperCase() == 'FREE') {
           await viewModel.navigateToCourseLessonDetail(
-              type: type, lesson: lessons[index], context: context);
+              type: type, lesson: lessons[index]);
         } else {
-          await viewModel.navigateToCourseSubscription(
-              SubscriptionType.duolingo,
-              context: context);
+          await viewModel
+              .navigateToCourseSubscription(SubscriptionType.duolingo);
         }
       }
     } else {
       if (viewModel.user?.ielts ?? false) {
         await viewModel.navigateToCourseLessonDetail(
-            type: type, lesson: lessons[index], context: context);
+            type: type, lesson: lessons[index]);
       } else {
         if (lesson.accessTier?.toUpperCase() == 'FREE') {
           await viewModel.navigateToCourseLessonDetail(
-              type: type, lesson: lessons[index], context: context);
+              type: type, lesson: lessons[index]);
         } else {
-          await viewModel.navigateToCourseSubscription(SubscriptionType.ielts,
-              context: context);
+          await viewModel.navigateToCourseSubscription(SubscriptionType.ielts);
         }
       }
     }
   }
 
+  Future<void> _showSheet({
+    required BuildContext context,
+    required CourseModuleViewModel viewModel,
+  }) async =>
+      await showModalBottomSheet(
+        context: context,
+        backgroundColor: kcTransparent,
+        builder: (_) => FinishPracticeSheet(onTap: viewModel.pop),
+      );
+
   // ── Build ─────────────────────────────────────────────────────────────────
   @override
-  Widget build(BuildContext context, CourseModuleViewModel viewModel) => Column(
+  Widget build(BuildContext context, CourseModuleViewModel viewModel) =>
+      Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -161,33 +161,33 @@ class CourseModuleTileLarge extends ViewModelWidget<CourseModuleViewModel> {
         ? 'MODULE ${module!.name!.split(' ').first}'
         : LocaleKeys.module_detail.tr().toUpperCase();
     return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'UNIT $unitSortOrder · $moduleLabel',
-          style: const TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            fontFamily: 'Aeonik',
-            color: Colors.white,
-            letterSpacing: 0.5,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'UNIT $unitSortOrder · $moduleLabel',
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              fontFamily: 'Aeonik',
+              color: Colors.white,
+              letterSpacing: 0.5,
+            ),
           ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          module?.name ?? '',
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            fontFamily: 'Aeonik',
-            color: Colors.white,
+          const SizedBox(height: 2),
+          Text(
+            module?.name ?? '',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              fontFamily: 'Aeonik',
+              color: Colors.white,
+            ),
           ),
-        ),
-      ],
-    );
+        ],
+      );
   }
 
   Widget _buildModuleHeaderExpanded(CourseModuleViewModel viewModel) => Padding(
@@ -214,8 +214,8 @@ class CourseModuleTileLarge extends ViewModelWidget<CourseModuleViewModel> {
                       value: 0,
                       minHeight: 7,
                       backgroundColor: Colors.white.withValues(alpha: 0.3),
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                          Color(0xFFFFD700)),
+                      valueColor:
+                          const AlwaysStoppedAnimation<Color>(Color(0xFFFFD700)),
                     ),
                   ),
                 ),

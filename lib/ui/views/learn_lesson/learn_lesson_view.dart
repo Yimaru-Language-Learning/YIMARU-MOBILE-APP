@@ -12,7 +12,6 @@ import 'package:yimaru_app/ui/widgets/custom_circular_progress_indicator.dart';
 import 'package:yimaru_app/ui/widgets/finish_practice_sheet.dart';
 import 'package:yimaru_app/ui/widgets/learn_lesson_tile.dart';
 import 'package:yimaru_app/ui/widgets/motivation_card.dart';
-import 'package:yimaru_app/ui/widgets/retryable_content.dart';
 
 import 'learn_lesson_viewmodel.dart';
 
@@ -31,13 +30,12 @@ class LearnLessonView extends StackedView<LearnLessonViewModel> {
   }) async {
     if (viewModel.user?.learn ?? false) {
       if (lesson.access?.isAccessible ?? false) {
-        await viewModel.navigateToLearnPractice(lesson.id ?? 0,
-            context: context);
+        await viewModel.navigateToLearnPractice(lesson.id ?? 0);
       } else {
         await _showSheet(context: context, viewModel: viewModel);
       }
     } else {
-      await viewModel.navigateToLearnPractice(lesson.id ?? 0, context: context);
+      await viewModel.navigateToLearnPractice(lesson.id ?? 0);
     }
   }
 
@@ -160,8 +158,8 @@ class LearnLessonView extends StackedView<LearnLessonViewModel> {
 
     final total = updatedModule.access?.totalCount ??
         (viewModel.lessons.isNotEmpty ? viewModel.lessons.length : 1);
-    final completed =
-        updatedModule.access?.completedCount ?? (isCompleted ? total : 0);
+    final completed = updatedModule.access?.completedCount ??
+        (isCompleted ? total : 0);
     final double percent =
         total > 0 ? (completed / total).clamp(0.0, 1.0) : 0.0;
     final int percentInt = (percent * 100).round();
@@ -390,8 +388,8 @@ class LearnLessonView extends StackedView<LearnLessonViewModel> {
     final isCompleted = updatedModule.access?.isCompleted ?? false;
     final total = updatedModule.access?.totalCount ??
         (viewModel.lessons.isNotEmpty ? viewModel.lessons.length : 1);
-    final completed =
-        updatedModule.access?.completedCount ?? (isCompleted ? total : 0);
+    final completed = updatedModule.access?.completedCount ??
+        (isCompleted ? total : 0);
     final percent = total > 0 ? (completed / total) : 0.0;
 
     final String message;
@@ -420,7 +418,8 @@ class LearnLessonView extends StackedView<LearnLessonViewModel> {
             ),
           ),
           Text(
-            LocaleKeys.lessons_count.tr(args: ['${viewModel.lessons.length}']),
+            LocaleKeys.lessons_count
+                .tr(args: ['${viewModel.lessons.length}']),
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -435,44 +434,38 @@ class LearnLessonView extends StackedView<LearnLessonViewModel> {
     required BuildContext context,
     required LearnLessonViewModel viewModel,
   }) =>
-      RetryableContent(
-        isLoading: viewModel.busy(StateObjects.learnLessons),
-        hasError: viewModel.lessonLoadFailed,
-        keepContentOnError: viewModel.lessons.isNotEmpty,
-        onRetry: () => viewModel.getLessons(module.id ?? 0),
-        loading: const Padding(
-          padding: EdgeInsets.symmetric(vertical: 40),
-          child: Center(
-            child: CustomCircularProgressIndicator(color: kcPrimaryColor),
-          ),
-        ),
-        builder: () => ListView.builder(
-          shrinkWrap: true,
-          itemCount: viewModel.lessons.length,
-          physics: const NeverScrollableScrollPhysics(),
-          itemBuilder: (context, index) => LearnLessonTile(
-            index: index,
-            first: first && index < 3,
-            lesson: viewModel.lessons[index],
-            moduleName: module.name,
-            last: index == viewModel.lessons.length - 1,
-            onPracticeTap: () async => await _onPractice(
-              index: index,
-              context: context,
-              viewModel: viewModel,
-              lesson: viewModel.lessons[index],
-            ),
-            onLessonTap: () async =>
-                await viewModel.navigateToLearnLessonDetail(
-              context: context,
-              index: index,
-              module: module,
-              lesson: viewModel.lessons[index],
-              hasPractice: index != viewModel.lessons.length - 1,
-            ),
-          ),
-        ),
-      );
+      viewModel.busy(StateObjects.learnLessons)
+          ? const Padding(
+              padding: EdgeInsets.symmetric(vertical: 40),
+              child: Center(
+                child: CustomCircularProgressIndicator(color: kcPrimaryColor),
+              ),
+            )
+          : ListView.builder(
+              shrinkWrap: true,
+              itemCount: viewModel.lessons.length,
+              physics: const NeverScrollableScrollPhysics(),
+              itemBuilder: (context, index) => LearnLessonTile(
+                index: index,
+                first: first && index < 3,
+                lesson: viewModel.lessons[index],
+                moduleName: module.name,
+                last: index == viewModel.lessons.length - 1,
+                onPracticeTap: () async => await _onPractice(
+                  index: index,
+                  context: context,
+                  viewModel: viewModel,
+                  lesson: viewModel.lessons[index],
+                ),
+                onLessonTap: () async =>
+                    await viewModel.navigateToLearnLessonDetail(
+                  index: index,
+                  module: module,
+                  lesson: viewModel.lessons[index],
+                  hasPractice: index != viewModel.lessons.length - 1,
+                ),
+              ),
+            );
 
   Widget _buildSheet(LearnLessonViewModel viewModel) => FinishPracticeSheet(
         onTap: viewModel.pop,

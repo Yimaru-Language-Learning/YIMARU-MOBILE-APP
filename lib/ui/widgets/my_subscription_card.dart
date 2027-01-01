@@ -54,26 +54,21 @@ class MySubscriptionCard extends ViewModelWidget<MySubscriptionViewModel> {
     return const Color(0xFFE3FADC);
   }
 
-  Future<void> _navigate(
-      MySubscriptionViewModel viewModel, BuildContext context) async {
+  Future<void> _navigate(MySubscriptionViewModel viewModel) async {
     if (subscription.category == 'LEARN_ENGLISH') {
-      await viewModel.navigateToSubscription(SubscriptionType.learn,
-          context: context);
+      await viewModel.navigateToSubscription(SubscriptionType.learn);
     } else if (subscription.category == 'DUOLINGO') {
-      await viewModel.navigateToSubscription(SubscriptionType.duolingo,
-          context: context);
+      await viewModel.navigateToSubscription(SubscriptionType.duolingo);
     } else {
-      await viewModel.navigateToSubscription(SubscriptionType.ielts,
-          context: context);
+      await viewModel.navigateToSubscription(SubscriptionType.ielts);
     }
   }
 
   @override
   Widget build(BuildContext context, MySubscriptionViewModel viewModel) =>
-      _buildCard(viewModel, context);
+      _buildCard(viewModel);
 
-  Widget _buildCard(MySubscriptionViewModel viewModel, BuildContext context) =>
-      Container(
+  Widget _buildCard(MySubscriptionViewModel viewModel) => Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: AppColors.white,
@@ -95,7 +90,7 @@ class MySubscriptionCard extends ViewModelWidget<MySubscriptionViewModel> {
             const SizedBox(height: 14),
             _buildStatsBox(viewModel),
             const SizedBox(height: 14),
-            _buildResubscribeButton(viewModel, context),
+            _buildResubscribeButton(viewModel),
           ],
         ),
       );
@@ -146,7 +141,9 @@ class MySubscriptionCard extends ViewModelWidget<MySubscriptionViewModel> {
   Widget _buildActiveBadge() => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
         decoration: BoxDecoration(
-          color: _isActive ? const Color(0xFFE4F8EE) : const Color(0xFFFFF0F0),
+          color: _isActive
+              ? const Color(0xFFE4F8EE)
+              : const Color(0xFFFFF0F0),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
@@ -155,8 +152,9 @@ class MySubscriptionCard extends ViewModelWidget<MySubscriptionViewModel> {
             fontSize: 11,
             fontWeight: FontWeight.w800,
             fontFamily: 'Aeonik',
-            color:
-                _isActive ? const Color(0xFF1F7A52) : const Color(0xFFE4002B),
+            color: _isActive
+                ? const Color(0xFF1F7A52)
+                : const Color(0xFFE4002B),
             letterSpacing: 0.4,
           ),
         ),
@@ -185,9 +183,7 @@ class MySubscriptionCard extends ViewModelWidget<MySubscriptionViewModel> {
             _buildStatItem(
               value: viewModel.busy(StateObjects.subscriptions)
                   ? '-'
-                  : (subscription.autoRenew ?? false)
-                      ? 'On'
-                      : 'Off',
+                  : (subscription.autoRenew ?? false) ? 'On' : 'Off',
               label: LocaleKeys.auto_renew.tr(),
             ),
           ],
@@ -222,19 +218,21 @@ class MySubscriptionCard extends ViewModelWidget<MySubscriptionViewModel> {
         ),
       );
 
-  Widget _buildResubscribeButton(
-          MySubscriptionViewModel viewModel, BuildContext context) =>
+  Widget _buildResubscribeButton(MySubscriptionViewModel viewModel) =>
       GestureDetector(
-        onTap:
-            _isActive ? null : () async => await _navigate(viewModel, context),
+        onTap: _isActive ? null : () async => await _navigate(viewModel),
         child: Container(
           width: double.infinity,
           height: 46,
           decoration: BoxDecoration(
-            color: _isActive ? const Color(0xFFFAF7FC) : AppColors.magenta35,
+            color: _isActive
+                ? const Color(0xFFFAF7FC)
+                : AppColors.magenta35,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: _isActive ? const Color(0xFFEADBEE) : Colors.transparent,
+              color: _isActive
+                  ? const Color(0xFFEADBEE)
+                  : Colors.transparent,
               width: 1.2,
             ),
           ),
@@ -244,7 +242,9 @@ class MySubscriptionCard extends ViewModelWidget<MySubscriptionViewModel> {
               Icon(
                 Icons.refresh_rounded,
                 size: 18,
-                color: _isActive ? const Color(0xFFA594AA) : AppColors.white,
+                color: _isActive
+                    ? const Color(0xFFA594AA)
+                    : AppColors.white,
               ),
               const SizedBox(width: 6),
               Text(
@@ -253,7 +253,9 @@ class MySubscriptionCard extends ViewModelWidget<MySubscriptionViewModel> {
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   fontFamily: 'Aeonik',
-                  color: _isActive ? const Color(0xFFA594AA) : AppColors.white,
+                  color: _isActive
+                      ? const Color(0xFFA594AA)
+                      : AppColors.white,
                 ),
               ),
             ],

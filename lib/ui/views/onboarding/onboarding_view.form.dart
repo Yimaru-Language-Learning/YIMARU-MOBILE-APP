@@ -1,4 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
 
 // **************************************************************************
 // StackedFormGenerator
@@ -168,9 +169,9 @@ extension ValueProperties on FormStateHelper {
 }
 
 extension Methods on FormStateHelper {
-  setFullNameValidationMessage(String? validationMessage) =>
+  void setFullNameValidationMessage(String? validationMessage) =>
       this.fieldsValidationMessages[FullNameValueKey] = validationMessage;
-  setRegionValidationMessage(String? validationMessage) =>
+  void setRegionValidationMessage(String? validationMessage) =>
       this.fieldsValidationMessages[RegionValueKey] = validationMessage;
 
   /// Clears text input fields on the Form
@@ -194,7 +195,7 @@ String? getValidationMessage(String key) {
   if (validatorForKey == null) return null;
 
   String? validationMessageForKey = validatorForKey(
-    _OnboardingViewTextEditingControllers[key]!.text,
+    _OnboardingViewTextEditingControllers[key]?.text,
   );
 
   return validationMessageForKey;

@@ -105,9 +105,6 @@ class DailyLessonService {
     required int dayNumber,
     required String stage,
     required bool isReplay,
-    String? replayKind,
-    int? talkLinesConfirmed,
-    int? talkLinesTotal,
   }) async {
     try {
       await _apiService.recordDailyLessonEvent(
@@ -115,9 +112,6 @@ class DailyLessonService {
         dayNumber: dayNumber,
         stage: stage,
         isReplay: isReplay,
-        replayKind: replayKind,
-        talkLinesConfirmed: talkLinesConfirmed,
-        talkLinesTotal: talkLinesTotal,
       );
     } catch (_) {
       // Never block lesson flow on analytics
@@ -130,7 +124,6 @@ class DailyLessonService {
     required int questionIndex,
     required String questionType,
     required bool isCorrect,
-    String? itemText,
   }) async {
     try {
       await _apiService.recordDailyLessonAttempt(
@@ -139,7 +132,6 @@ class DailyLessonService {
         questionIndex: questionIndex,
         questionType: questionType,
         isCorrect: isCorrect,
-        itemText: itemText,
       );
     } catch (_) {
       // Never block lesson flow on analytics

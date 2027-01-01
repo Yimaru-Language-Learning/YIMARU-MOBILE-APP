@@ -1,6 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import '../../widgets/retryable_content.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:stacked/stacked.dart';
 import 'package:yimaru_app/models/learn_module.dart';
@@ -33,7 +32,7 @@ class LearnModuleView extends StackedView<LearnModuleViewModel> {
     if (viewModel.user?.learn ?? false) {
       if (module.access?.isCompleted ?? false) {
         await viewModel.navigateToLearnPractice(
-            context: context, id: module.id ?? 0, module: module.name ?? '');
+            id: module.id ?? 0, module: module.name ?? '');
       } else {
         if (module.access?.isAccessible ?? false) {
           await _showSheet(
@@ -49,7 +48,7 @@ class LearnModuleView extends StackedView<LearnModuleViewModel> {
       }
     } else {
       await viewModel.navigateToLearnPractice(
-          context: context, id: module.id ?? 0, module: module.name ?? '');
+          id: module.id ?? 0, module: module.name ?? '');
     }
   }
 
@@ -328,16 +327,13 @@ class LearnModuleView extends StackedView<LearnModuleViewModel> {
 
   // ── Module List ─────────────────────────────────────────────────────────────
 
-  Widget _buildListViewBuilder(
-          {required BuildContext context,
-          required LearnModuleViewModel viewModel}) =>
-      RetryableContent(
-        isLoading: viewModel.busy(StateObjects.learnModules),
-        hasError: viewModel.hasErrorForKey(StateObjects.learnModules),
-        onRetry: () => viewModel.getLearnModules(course.id ?? 0),
-        loading: _buildProgressIndicator(),
-        builder: () => _buildListView(context: context, viewModel: viewModel),
-      );
+  Widget _buildListViewBuilder({
+    required BuildContext context,
+    required LearnModuleViewModel viewModel,
+  }) =>
+      viewModel.busy(StateObjects.learnModules)
+          ? _buildProgressIndicator()
+          : _buildListView(context: context, viewModel: viewModel);
 
   Widget _buildProgressIndicator() => const Padding(
         padding: EdgeInsets.symmetric(vertical: 40),
@@ -363,9 +359,9 @@ class LearnModuleView extends StackedView<LearnModuleViewModel> {
             module: viewModel.modules[index],
           ),
           onModuleTap: () async => await viewModel.navigateToLearnLesson(
-              context: context,
-              first: first && index == 0,
-              module: viewModel.modules[index]),
+            first: first && index == 0,
+            module: viewModel.modules[index],
+          ),
         ),
       );
 
