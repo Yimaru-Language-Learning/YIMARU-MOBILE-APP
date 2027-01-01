@@ -18,7 +18,8 @@ class LearnPracticeResultScreen
   const LearnPracticeResultScreen({super.key, required this.practice});
 
   Future<void> _navigate(LearnPracticeViewModel viewModel) async {
-    await viewModel.completeLearnPractice();
+    final completed = await viewModel.completeLearnPractice();
+    if (!completed || viewModel.disposed) return;
     if (practice == LearnPractices.course) {
       viewModel.goTo(6);
     } else if (practice == LearnPractices.module) {
@@ -83,6 +84,16 @@ class LearnPracticeResultScreen
                     const SizedBox(height: 16),
                     // Quick tip
                     const LearnPracticeTipSection(),
+                    if (viewModel.completionFailed) ...[
+                      const SizedBox(height: 16),
+                      Text(
+                        (viewModel.completionSaved
+                                ? LocaleKeys.practice_progress_refresh_failed
+                                : LocaleKeys.practice_completion_failed)
+                            .tr(),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
                     const SizedBox(height: 24),
                     // Buttons
                     SizedBox(
@@ -99,7 +110,10 @@ class LearnPracticeResultScreen
                           ),
                         ),
                         child: Text(
-                          LocaleKeys.cont.tr(),
+                          (viewModel.completionFailed
+                                  ? LocaleKeys.retry
+                                  : LocaleKeys.cont)
+                              .tr(),
                           style: const TextStyle(
                             fontFamily: 'Aeonik',
                             fontSize: 16,
@@ -110,33 +124,35 @@ class LearnPracticeResultScreen
                       ),
                     ),
                     const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 54,
-                      child: OutlinedButton(
-                        onPressed: () async => await _retry(viewModel),
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: kcWhite,
-                          foregroundColor: AppColors.magenta38,
-                          side: const BorderSide(
-                            color: AppColors.magenta38,
-                            width: 1.5,
+                    if (!viewModel.completionSaved) ...[
+                      SizedBox(
+                        width: double.infinity,
+                        height: 54,
+                        child: OutlinedButton(
+                          onPressed: () async => await _retry(viewModel),
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: kcWhite,
+                            foregroundColor: AppColors.magenta38,
+                            side: const BorderSide(
+                              color: AppColors.magenta38,
+                              width: 1.5,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
                           ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-                        child: Text(
-                          LocaleKeys.retry.tr(),
-                          style: const TextStyle(
-                            fontFamily: 'Aeonik',
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.magenta38,
+                          child: Text(
+                            LocaleKeys.practice_again.tr(),
+                            style: const TextStyle(
+                              fontFamily: 'Aeonik',
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.magenta38,
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                    ],
                     const SizedBox(height: 24),
                   ],
                 ),

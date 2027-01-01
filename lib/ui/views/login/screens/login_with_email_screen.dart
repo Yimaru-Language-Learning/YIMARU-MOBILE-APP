@@ -34,8 +34,8 @@ class LoginWithEmailScreen extends ViewModelWidget<LoginViewModel> {
 
   @override
   Widget build(BuildContext context, LoginViewModel viewModel) {
-    final bool isFilled = emailController.text.isNotEmpty &&
-        passwordController.text.isNotEmpty;
+    final bool isFilled =
+        emailController.text.isNotEmpty && passwordController.text.isNotEmpty;
 
     return Scaffold(
       backgroundColor: const Color(0xFF6E1665),
@@ -168,12 +168,12 @@ class LoginWithEmailScreen extends ViewModelWidget<LoginViewModel> {
                           width: double.infinity,
                           height: 48,
                           child: ElevatedButton(
-                            onPressed:
-                                isFilled ? () async => await _login(viewModel) : null,
+                            onPressed: isFilled
+                                ? () async => await _login(viewModel)
+                                : null,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.magenta38,
-                              disabledBackgroundColor:
-                                  const Color(0xFFF3E8FF),
+                              disabledBackgroundColor: const Color(0xFFF3E8FF),
                               elevation: 0,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14),
@@ -205,7 +205,8 @@ class LoginWithEmailScreen extends ViewModelWidget<LoginViewModel> {
                             style: OutlinedButton.styleFrom(
                               backgroundColor: Colors.white,
                               side: BorderSide(
-                                color: AppColors.neutral84.withValues(alpha: 0.7),
+                                color:
+                                    AppColors.neutral84.withValues(alpha: 0.7),
                                 width: 1.2,
                               ),
                               shape: RoundedRectangleBorder(

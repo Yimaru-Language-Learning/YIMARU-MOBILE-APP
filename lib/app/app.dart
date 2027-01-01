@@ -51,6 +51,7 @@ import 'package:yimaru_app/services/localization_service.dart';
 import 'package:yimaru_app/ui/views/landing/landing_view.dart';
 import 'package:yimaru_app/ui/views/course_module/course_module_view.dart';
 import 'package:yimaru_app/services/onboarding_service.dart';
+import 'package:yimaru_app/services/apple_auth_service.dart';
 import 'package:yimaru_app/ui/views/learn_course/learn_course_view.dart';
 import 'package:yimaru_app/ui/views/payment/payment_view.dart';
 import 'package:yimaru_app/ui/views/notification/notification_view.dart';
@@ -66,9 +67,12 @@ import 'package:yimaru_app/ui/views/in_app_support/in_app_support_view.dart';
 import 'package:yimaru_app/ui/views/faqs/faqs_view.dart';
 import 'package:yimaru_app/ui/views/app_rating/app_rating_view.dart';
 import 'package:yimaru_app/services/developer_mode_service.dart';
-import 'package:yimaru_app/services/ads_service.dart';
+import 'package:yimaru_app/services/lesson_realtime_service.dart';
+import 'package:yimaru_app/services/reminder_activity_service.dart';
+import 'package:yimaru_app/services/premium_purchase_service.dart';
 import 'package:yimaru_app/services/daily_lesson_service.dart';
 import 'package:yimaru_app/services/referral_service.dart';
+import 'package:yimaru_app/services/ads_service.dart';
 // @stacked-import
 
 @StackedApp(
@@ -137,8 +141,12 @@ import 'package:yimaru_app/services/referral_service.dart';
     LazySingleton(classType: UrlLauncherService),
     LazySingleton(classType: PhoneCallerService),
     LazySingleton(classType: LearnService),
+    LazySingleton(classType: LessonRealtimeService),
+    LazySingleton(classType: ReminderActivityService),
+    LazySingleton(classType: PremiumPurchaseService),
     LazySingleton(classType: LocalizationService),
     LazySingleton(classType: OnboardingService),
+    LazySingleton(classType: AppleAuthService),
     LazySingleton(classType: InAppNotificationService),
     LazySingleton(classType: PushNotificationService),
     LazySingleton(classType: CacheImageService),

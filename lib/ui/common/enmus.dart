@@ -11,10 +11,10 @@ enum CourseType { ielts, duolingo }
 enum ResponseStatus { success, failure }
 
 // Login method
-enum LoginMethod { phone, email, google }
+enum LoginMethod { phone, email, google, apple }
 
 // Sign-up method
-enum SignUpMethod { phone, email, google }
+enum SignUpMethod { phone, email, google, apple }
 
 // Learn practice
 enum LearnPractices { course, module, lesson }
@@ -50,6 +50,7 @@ enum StateObjects {
   faqs,
   none,
   logout,
+  accountDeletion,
   courses,
   openPdf,
   register,
@@ -93,7 +94,10 @@ enum StateObjects {
   learnSubscription,
   listening1Variant,
   listening3Variant,
+  learnSubscriptions,
+  loginWithApple,
   registerWithGoogle,
+  registerWithApple,
   learnPracticeSample,
   learnPracticeAnswer,
   assessmentQuestions,

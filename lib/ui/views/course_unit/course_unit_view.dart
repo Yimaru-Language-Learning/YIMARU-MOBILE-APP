@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/retryable_content.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:stacked/stacked.dart';
 import 'package:yimaru_app/models/course_catalog.dart';
@@ -9,9 +10,7 @@ import 'package:yimaru_app/ui/widgets/course_unit_tile.dart';
 import '../../../models/course_unit.dart';
 import '../../common/app_colors.dart';
 import '../../common/enmus.dart';
-import '../../common/ui_helpers.dart';
 import '../../widgets/custom_circular_progress_indicator.dart';
-import '../../widgets/finish_practice_sheet.dart';
 import 'course_unit_viewmodel.dart';
 
 class CourseUnitView extends StackedView<CourseUnitViewModel> {
@@ -69,18 +68,10 @@ class CourseUnitView extends StackedView<CourseUnitViewModel> {
     required BuildContext context,
     required CourseUnitViewModel viewModel,
   }) async =>
-      await viewModel.navigateToCoursePractice(id: unit.id ?? 0, type: type);
-
-  Future<void> _showSheet({
-    required BuildContext context,
-    required PracticeReason practice,
-    required CourseUnitViewModel viewModel,
-  }) async =>
-      await showModalBottomSheet(
+      await viewModel.navigateToCoursePractice(
+        id: unit.id ?? 0,
+        type: type,
         context: context,
-        backgroundColor: kcTransparent,
-        builder: (_) =>
-            FinishPracticeSheet(practice: practice, onTap: viewModel.pop),
       );
 
   @override
@@ -416,14 +407,18 @@ class CourseUnitView extends StackedView<CourseUnitViewModel> {
   // ── Unit list ─────────────────────────────────────────────────────────────
   Widget _buildUnitListState(
           BuildContext context, CourseUnitViewModel viewModel) =>
-      viewModel.busy(StateObjects.courseUnits)
-          ? const Padding(
-              padding: EdgeInsets.all(40),
-              child: Center(
-                  child: CustomCircularProgressIndicator(
-                      color: kcPrimaryColor)),
-            )
-          : _buildUnitList(context, viewModel);
+      RetryableContent(
+        isLoading: viewModel.busy(StateObjects.courseUnits),
+        hasError: viewModel.hasErrorForKey(StateObjects.courseUnits),
+        onRetry: () => viewModel.getCourseUnits(catalog.id ?? 0),
+        loading: const Padding(
+          padding: EdgeInsets.all(40),
+          child: Center(
+            child: CustomCircularProgressIndicator(color: kcPrimaryColor),
+          ),
+        ),
+        builder: () => _buildUnitList(context, viewModel),
+      );
 
   Widget _buildUnitList(BuildContext context, CourseUnitViewModel viewModel) {
     final units = _getUnits(viewModel);

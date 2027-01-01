@@ -1,5 +1,4 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// dart format width=80
 
 // **************************************************************************
 // StackedNavigatorGenerator
@@ -371,20 +370,14 @@ class StackedRouter extends _i1.RouterBase {
 
   final _pagesMap = <Type, _i1.StackedRouteFactory>{
     _i2.HomeView: (data) {
-      final args = data.getArgs<HomeViewArguments>(
-        orElse: () => const HomeViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i2.HomeView(key: args.key),
+        builder: (context) => const _i2.HomeView(),
         settings: data,
       );
     },
     _i3.OnboardingView: (data) {
-      final args = data.getArgs<OnboardingViewArguments>(
-        orElse: () => const OnboardingViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i3.OnboardingView(key: args.key),
+        builder: (context) => const _i3.OnboardingView(),
         settings: data,
       );
     },
@@ -398,110 +391,74 @@ class StackedRouter extends _i1.RouterBase {
       );
     },
     _i5.ProfileView: (data) {
-      final args = data.getArgs<ProfileViewArguments>(
-        orElse: () => const ProfileViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i5.ProfileView(key: args.key),
+        builder: (context) => const _i5.ProfileView(),
         settings: data,
       );
     },
     _i6.ProfileDetailView: (data) {
-      final args = data.getArgs<ProfileDetailViewArguments>(
-        orElse: () => const ProfileDetailViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i6.ProfileDetailView(key: args.key),
+        builder: (context) => const _i6.ProfileDetailView(),
         settings: data,
       );
     },
     _i7.DownloadsView: (data) {
-      final args = data.getArgs<DownloadsViewArguments>(
-        orElse: () => const DownloadsViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i7.DownloadsView(key: args.key),
+        builder: (context) => const _i7.DownloadsView(),
         settings: data,
       );
     },
     _i8.AccountPrivacyView: (data) {
-      final args = data.getArgs<AccountPrivacyViewArguments>(
-        orElse: () => const AccountPrivacyViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i8.AccountPrivacyView(key: args.key),
+        builder: (context) => const _i8.AccountPrivacyView(),
         settings: data,
       );
     },
     _i9.SupportView: (data) {
-      final args = data.getArgs<SupportViewArguments>(
-        orElse: () => const SupportViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i9.SupportView(key: args.key),
+        builder: (context) => const _i9.SupportView(),
         settings: data,
       );
     },
     _i10.TelegramSupportView: (data) {
-      final args = data.getArgs<TelegramSupportViewArguments>(
-        orElse: () => const TelegramSupportViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i10.TelegramSupportView(key: args.key),
+        builder: (context) => const _i10.TelegramSupportView(),
         settings: data,
       );
     },
     _i11.CallSupportView: (data) {
-      final args = data.getArgs<CallSupportViewArguments>(
-        orElse: () => const CallSupportViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i11.CallSupportView(key: args.key),
+        builder: (context) => const _i11.CallSupportView(),
         settings: data,
       );
     },
     _i12.LanguageView: (data) {
-      final args = data.getArgs<LanguageViewArguments>(
-        orElse: () => const LanguageViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i12.LanguageView(key: args.key),
+        builder: (context) => const _i12.LanguageView(),
         settings: data,
       );
     },
     _i13.PrivacyPolicyView: (data) {
-      final args = data.getArgs<PrivacyPolicyViewArguments>(
-        orElse: () => const PrivacyPolicyViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i13.PrivacyPolicyView(key: args.key),
+        builder: (context) => const _i13.PrivacyPolicyView(),
         settings: data,
       );
     },
     _i14.TermsAndConditionsView: (data) {
-      final args = data.getArgs<TermsAndConditionsViewArguments>(
-        orElse: () => const TermsAndConditionsViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i14.TermsAndConditionsView(key: args.key),
+        builder: (context) => const _i14.TermsAndConditionsView(),
         settings: data,
       );
     },
     _i15.RegisterView: (data) {
-      final args = data.getArgs<RegisterViewArguments>(
-        orElse: () => const RegisterViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i15.RegisterView(key: args.key),
+        builder: (context) => const _i15.RegisterView(),
         settings: data,
       );
     },
     _i16.LoginView: (data) {
-      final args = data.getArgs<LoginViewArguments>(
-        orElse: () => const LoginViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i16.LoginView(key: args.key),
+        builder: (context) => const _i16.LoginView(),
         settings: data,
       );
     },
@@ -522,11 +479,8 @@ class StackedRouter extends _i1.RouterBase {
       );
     },
     _i19.ForgetPasswordView: (data) {
-      final args = data.getArgs<ForgetPasswordViewArguments>(
-        orElse: () => const ForgetPasswordViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i19.ForgetPasswordView(key: args.key),
+        builder: (context) => const _i19.ForgetPasswordView(),
         settings: data,
       );
     },
@@ -573,11 +527,8 @@ class StackedRouter extends _i1.RouterBase {
       );
     },
     _i24.CourseView: (data) {
-      final args = data.getArgs<CourseViewArguments>(
-        orElse: () => const CourseViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i24.CourseView(key: args.key),
+        builder: (context) => const _i24.CourseView(),
         settings: data,
       );
     },
@@ -598,11 +549,8 @@ class StackedRouter extends _i1.RouterBase {
       );
     },
     _i27.CourseCatalogView: (data) {
-      final args = data.getArgs<CourseCatalogViewArguments>(
-        orElse: () => const CourseCatalogViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i27.CourseCatalogView(key: args.key),
+        builder: (context) => const _i27.CourseCatalogView(),
         settings: data,
       );
     },
@@ -615,11 +563,8 @@ class StackedRouter extends _i1.RouterBase {
       );
     },
     _i29.LandingView: (data) {
-      final args = data.getArgs<LandingViewArguments>(
-        orElse: () => const LandingViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i29.LandingView(key: args.key),
+        builder: (context) => const _i29.LandingView(),
         settings: data,
       );
     },
@@ -655,11 +600,8 @@ class StackedRouter extends _i1.RouterBase {
       );
     },
     _i33.NotificationView: (data) {
-      final args = data.getArgs<NotificationViewArguments>(
-        orElse: () => const NotificationViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i33.NotificationView(key: args.key),
+        builder: (context) => const _i33.NotificationView(),
         settings: data,
       );
     },
@@ -690,47 +632,32 @@ class StackedRouter extends _i1.RouterBase {
       );
     },
     _i37.MySubscriptionView: (data) {
-      final args = data.getArgs<MySubscriptionViewArguments>(
-        orElse: () => const MySubscriptionViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i37.MySubscriptionView(key: args.key),
+        builder: (context) => const _i37.MySubscriptionView(),
         settings: data,
       );
     },
     _i38.MyProgressView: (data) {
-      final args = data.getArgs<MyProgressViewArguments>(
-        orElse: () => const MyProgressViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i38.MyProgressView(key: args.key),
+        builder: (context) => const _i38.MyProgressView(),
         settings: data,
       );
     },
     _i39.InAppSupportView: (data) {
-      final args = data.getArgs<InAppSupportViewArguments>(
-        orElse: () => const InAppSupportViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i39.InAppSupportView(key: args.key),
+        builder: (context) => const _i39.InAppSupportView(),
         settings: data,
       );
     },
     _i40.FaqsView: (data) {
-      final args = data.getArgs<FaqsViewArguments>(
-        orElse: () => const FaqsViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i40.FaqsView(key: args.key),
+        builder: (context) => const _i40.FaqsView(),
         settings: data,
       );
     },
     _i41.AppRatingView: (data) {
-      final args = data.getArgs<AppRatingViewArguments>(
-        orElse: () => const AppRatingViewArguments(),
-      );
       return _i42.MaterialPageRoute<dynamic>(
-        builder: (context) => _i41.AppRatingView(key: args.key),
+        builder: (context) => const _i41.AppRatingView(),
         settings: data,
       );
     },
@@ -741,50 +668,6 @@ class StackedRouter extends _i1.RouterBase {
 
   @override
   Map<Type, _i1.StackedRouteFactory> get pagesMap => _pagesMap;
-}
-
-class HomeViewArguments {
-  const HomeViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant HomeViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
-  }
-}
-
-class OnboardingViewArguments {
-  const OnboardingViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant OnboardingViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
-  }
 }
 
 class StartupViewArguments {
@@ -811,270 +694,6 @@ class StartupViewArguments {
   @override
   int get hashCode {
     return key.hashCode ^ label.hashCode;
-  }
-}
-
-class ProfileViewArguments {
-  const ProfileViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant ProfileViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
-  }
-}
-
-class ProfileDetailViewArguments {
-  const ProfileDetailViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant ProfileDetailViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
-  }
-}
-
-class DownloadsViewArguments {
-  const DownloadsViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant DownloadsViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
-  }
-}
-
-class AccountPrivacyViewArguments {
-  const AccountPrivacyViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant AccountPrivacyViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
-  }
-}
-
-class SupportViewArguments {
-  const SupportViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant SupportViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
-  }
-}
-
-class TelegramSupportViewArguments {
-  const TelegramSupportViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant TelegramSupportViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
-  }
-}
-
-class CallSupportViewArguments {
-  const CallSupportViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant CallSupportViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
-  }
-}
-
-class LanguageViewArguments {
-  const LanguageViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant LanguageViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
-  }
-}
-
-class PrivacyPolicyViewArguments {
-  const PrivacyPolicyViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant PrivacyPolicyViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
-  }
-}
-
-class TermsAndConditionsViewArguments {
-  const TermsAndConditionsViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant TermsAndConditionsViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
-  }
-}
-
-class RegisterViewArguments {
-  const RegisterViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant RegisterViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
-  }
-}
-
-class LoginViewArguments {
-  const LoginViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant LoginViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
   }
 }
 
@@ -1135,28 +754,6 @@ class LearnLessonViewArguments {
   @override
   int get hashCode {
     return key.hashCode ^ first.hashCode ^ module.hashCode;
-  }
-}
-
-class ForgetPasswordViewArguments {
-  const ForgetPasswordViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant ForgetPasswordViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
   }
 }
 
@@ -1318,28 +915,6 @@ class CourseLessonDetailViewArguments {
   }
 }
 
-class CourseViewArguments {
-  const CourseViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant CourseViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
-  }
-}
-
 class LearnProgramViewArguments {
   const LearnProgramViewArguments({
     this.key,
@@ -1394,28 +969,6 @@ class AssessmentViewArguments {
   }
 }
 
-class CourseCatalogViewArguments {
-  const CourseCatalogViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant CourseCatalogViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
-  }
-}
-
 class CourseUnitViewArguments {
   const CourseUnitViewArguments({
     this.key,
@@ -1443,28 +996,6 @@ class CourseUnitViewArguments {
   @override
   int get hashCode {
     return key.hashCode ^ type.hashCode ^ catalog.hashCode;
-  }
-}
-
-class LandingViewArguments {
-  const LandingViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant LandingViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
   }
 }
 
@@ -1581,28 +1112,6 @@ class PaymentViewArguments {
   }
 }
 
-class NotificationViewArguments {
-  const NotificationViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant NotificationViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
-  }
-}
-
 class CoursePracticeViewArguments {
   const CoursePracticeViewArguments({
     this.key,
@@ -1693,143 +1202,29 @@ class SubscriptionViewArguments {
   }
 }
 
-class MySubscriptionViewArguments {
-  const MySubscriptionViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant MySubscriptionViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
-  }
-}
-
-class MyProgressViewArguments {
-  const MyProgressViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant MyProgressViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
-  }
-}
-
-class InAppSupportViewArguments {
-  const InAppSupportViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant InAppSupportViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
-  }
-}
-
-class FaqsViewArguments {
-  const FaqsViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant FaqsViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
-  }
-}
-
-class AppRatingViewArguments {
-  const AppRatingViewArguments({this.key});
-
-  final _i42.Key? key;
-
-  @override
-  String toString() {
-    return '{"key": "$key"}';
-  }
-
-  @override
-  bool operator ==(covariant AppRatingViewArguments other) {
-    if (identical(this, other)) return true;
-    return other.key == key;
-  }
-
-  @override
-  int get hashCode {
-    return key.hashCode;
-  }
-}
-
 extension NavigatorStateExtension on _i51.NavigationService {
-  Future<dynamic> navigateToHomeView({
-    _i42.Key? key,
+  Future<dynamic> navigateToHomeView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.homeView,
-        arguments: HomeViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> navigateToOnboardingView({
-    _i42.Key? key,
+  Future<dynamic> navigateToOnboardingView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.onboardingView,
-        arguments: OnboardingViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
@@ -1853,192 +1248,168 @@ extension NavigatorStateExtension on _i51.NavigationService {
         transition: transition);
   }
 
-  Future<dynamic> navigateToProfileView({
-    _i42.Key? key,
+  Future<dynamic> navigateToProfileView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.profileView,
-        arguments: ProfileViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> navigateToProfileDetailView({
-    _i42.Key? key,
+  Future<dynamic> navigateToProfileDetailView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.profileDetailView,
-        arguments: ProfileDetailViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> navigateToDownloadsView({
-    _i42.Key? key,
+  Future<dynamic> navigateToDownloadsView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.downloadsView,
-        arguments: DownloadsViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> navigateToAccountPrivacyView({
-    _i42.Key? key,
+  Future<dynamic> navigateToAccountPrivacyView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.accountPrivacyView,
-        arguments: AccountPrivacyViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> navigateToSupportView({
-    _i42.Key? key,
+  Future<dynamic> navigateToSupportView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.supportView,
-        arguments: SupportViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> navigateToTelegramSupportView({
-    _i42.Key? key,
+  Future<dynamic> navigateToTelegramSupportView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.telegramSupportView,
-        arguments: TelegramSupportViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> navigateToCallSupportView({
-    _i42.Key? key,
+  Future<dynamic> navigateToCallSupportView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.callSupportView,
-        arguments: CallSupportViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> navigateToLanguageView({
-    _i42.Key? key,
+  Future<dynamic> navigateToLanguageView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.languageView,
-        arguments: LanguageViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> navigateToPrivacyPolicyView({
-    _i42.Key? key,
+  Future<dynamic> navigateToPrivacyPolicyView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.privacyPolicyView,
-        arguments: PrivacyPolicyViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> navigateToTermsAndConditionsView({
-    _i42.Key? key,
+  Future<dynamic> navigateToTermsAndConditionsView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.termsAndConditionsView,
-        arguments: TermsAndConditionsViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> navigateToRegisterView({
-    _i42.Key? key,
+  Future<dynamic> navigateToRegisterView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.registerView,
-        arguments: RegisterViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> navigateToLoginView({
-    _i42.Key? key,
+  Future<dynamic> navigateToLoginView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.loginView,
-        arguments: LoginViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
@@ -2083,16 +1454,14 @@ extension NavigatorStateExtension on _i51.NavigationService {
         transition: transition);
   }
 
-  Future<dynamic> navigateToForgetPasswordView({
-    _i42.Key? key,
+  Future<dynamic> navigateToForgetPasswordView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.forgetPasswordView,
-        arguments: ForgetPasswordViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
@@ -2190,16 +1559,14 @@ extension NavigatorStateExtension on _i51.NavigationService {
         transition: transition);
   }
 
-  Future<dynamic> navigateToCourseView({
-    _i42.Key? key,
+  Future<dynamic> navigateToCourseView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.courseView,
-        arguments: CourseViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
@@ -2240,16 +1607,14 @@ extension NavigatorStateExtension on _i51.NavigationService {
         transition: transition);
   }
 
-  Future<dynamic> navigateToCourseCatalogView({
-    _i42.Key? key,
+  Future<dynamic> navigateToCourseCatalogView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.courseCatalogView,
-        arguments: CourseCatalogViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
@@ -2275,16 +1640,14 @@ extension NavigatorStateExtension on _i51.NavigationService {
         transition: transition);
   }
 
-  Future<dynamic> navigateToLandingView({
-    _i42.Key? key,
+  Future<dynamic> navigateToLandingView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.landingView,
-        arguments: LandingViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
@@ -2354,16 +1717,14 @@ extension NavigatorStateExtension on _i51.NavigationService {
         transition: transition);
   }
 
-  Future<dynamic> navigateToNotificationView({
-    _i42.Key? key,
+  Future<dynamic> navigateToNotificationView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.notificationView,
-        arguments: NotificationViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
@@ -2424,112 +1785,98 @@ extension NavigatorStateExtension on _i51.NavigationService {
         transition: transition);
   }
 
-  Future<dynamic> navigateToMySubscriptionView({
-    _i42.Key? key,
+  Future<dynamic> navigateToMySubscriptionView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.mySubscriptionView,
-        arguments: MySubscriptionViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> navigateToMyProgressView({
-    _i42.Key? key,
+  Future<dynamic> navigateToMyProgressView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.myProgressView,
-        arguments: MyProgressViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> navigateToInAppSupportView({
-    _i42.Key? key,
+  Future<dynamic> navigateToInAppSupportView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.inAppSupportView,
-        arguments: InAppSupportViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> navigateToFaqsView({
-    _i42.Key? key,
+  Future<dynamic> navigateToFaqsView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.faqsView,
-        arguments: FaqsViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> navigateToAppRatingView({
-    _i42.Key? key,
+  Future<dynamic> navigateToAppRatingView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return navigateTo<dynamic>(Routes.appRatingView,
-        arguments: AppRatingViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> replaceWithHomeView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithHomeView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.homeView,
-        arguments: HomeViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> replaceWithOnboardingView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithOnboardingView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.onboardingView,
-        arguments: OnboardingViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
@@ -2553,192 +1900,168 @@ extension NavigatorStateExtension on _i51.NavigationService {
         transition: transition);
   }
 
-  Future<dynamic> replaceWithProfileView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithProfileView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.profileView,
-        arguments: ProfileViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> replaceWithProfileDetailView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithProfileDetailView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.profileDetailView,
-        arguments: ProfileDetailViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> replaceWithDownloadsView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithDownloadsView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.downloadsView,
-        arguments: DownloadsViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> replaceWithAccountPrivacyView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithAccountPrivacyView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.accountPrivacyView,
-        arguments: AccountPrivacyViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> replaceWithSupportView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithSupportView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.supportView,
-        arguments: SupportViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> replaceWithTelegramSupportView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithTelegramSupportView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.telegramSupportView,
-        arguments: TelegramSupportViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> replaceWithCallSupportView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithCallSupportView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.callSupportView,
-        arguments: CallSupportViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> replaceWithLanguageView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithLanguageView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.languageView,
-        arguments: LanguageViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> replaceWithPrivacyPolicyView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithPrivacyPolicyView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.privacyPolicyView,
-        arguments: PrivacyPolicyViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> replaceWithTermsAndConditionsView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithTermsAndConditionsView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.termsAndConditionsView,
-        arguments: TermsAndConditionsViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> replaceWithRegisterView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithRegisterView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.registerView,
-        arguments: RegisterViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> replaceWithLoginView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithLoginView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.loginView,
-        arguments: LoginViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
@@ -2783,16 +2106,14 @@ extension NavigatorStateExtension on _i51.NavigationService {
         transition: transition);
   }
 
-  Future<dynamic> replaceWithForgetPasswordView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithForgetPasswordView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.forgetPasswordView,
-        arguments: ForgetPasswordViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
@@ -2890,16 +2211,14 @@ extension NavigatorStateExtension on _i51.NavigationService {
         transition: transition);
   }
 
-  Future<dynamic> replaceWithCourseView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithCourseView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.courseView,
-        arguments: CourseViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
@@ -2940,16 +2259,14 @@ extension NavigatorStateExtension on _i51.NavigationService {
         transition: transition);
   }
 
-  Future<dynamic> replaceWithCourseCatalogView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithCourseCatalogView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.courseCatalogView,
-        arguments: CourseCatalogViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
@@ -2975,16 +2292,14 @@ extension NavigatorStateExtension on _i51.NavigationService {
         transition: transition);
   }
 
-  Future<dynamic> replaceWithLandingView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithLandingView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.landingView,
-        arguments: LandingViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
@@ -3054,16 +2369,14 @@ extension NavigatorStateExtension on _i51.NavigationService {
         transition: transition);
   }
 
-  Future<dynamic> replaceWithNotificationView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithNotificationView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.notificationView,
-        arguments: NotificationViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
@@ -3124,80 +2437,70 @@ extension NavigatorStateExtension on _i51.NavigationService {
         transition: transition);
   }
 
-  Future<dynamic> replaceWithMySubscriptionView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithMySubscriptionView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.mySubscriptionView,
-        arguments: MySubscriptionViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> replaceWithMyProgressView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithMyProgressView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.myProgressView,
-        arguments: MyProgressViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> replaceWithInAppSupportView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithInAppSupportView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.inAppSupportView,
-        arguments: InAppSupportViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> replaceWithFaqsView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithFaqsView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.faqsView,
-        arguments: FaqsViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,
         transition: transition);
   }
 
-  Future<dynamic> replaceWithAppRatingView({
-    _i42.Key? key,
+  Future<dynamic> replaceWithAppRatingView([
     int? routerId,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
     Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)?
         transition,
-  }) async {
+  ]) async {
     return replaceWith<dynamic>(Routes.appRatingView,
-        arguments: AppRatingViewArguments(key: key),
         id: routerId,
         preventDuplicates: preventDuplicates,
         parameters: parameters,

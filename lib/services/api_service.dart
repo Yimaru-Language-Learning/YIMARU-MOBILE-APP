@@ -27,10 +27,70 @@ import '../models/subscription.dart';
 import '../models/learn_subscription_request.dart';
 import '../models/progress_summary.dart';
 import '../ui/common/enmus.dart';
+import 'read_request_failure.dart';
 
 class ApiService {
+  Future<void> recordReminderActivity(CancelToken cancellation) async {
+    await _service.dio.post('$kBaseUrl/api/v1/users/me/activity',
+        cancelToken: cancellation,
+        options: Options(extra: {
+          DioService.privateReminderRequest: true,
+          DioService.backgroundReminderActivity: true,
+        }));
+  }
+
+  Future<bool> getReminderPreference() async {
+    final response = await _service.dio.get(
+        '$kBaseUrl/api/v1/users/me/reminder-preferences',
+        options: Options(extra: {DioService.privateReminderRequest: true}));
+    final enabled = response.data['data']['enabled'];
+    if (enabled is! bool) throw StateError('Invalid reminder preference');
+    return enabled;
+  }
+
+  Future<bool> setReminderPreference(bool enabled) async {
+    final response = await _service.dio.put(
+        '$kBaseUrl/api/v1/users/me/reminder-preferences',
+        data: {'enabled': enabled},
+        options: Options(extra: {DioService.privateReminderRequest: true}));
+    final saved = response.data['data']['enabled'];
+    if (saved is! bool) throw StateError('Invalid reminder preference');
+    return saved;
+  }
+
   // Dependency injection
   final _service = locator<DioService>();
+
+  // Delete account
+  Future<Map<String, dynamic>> requestAccountDeletion() async {
+    try {
+      final Response response =
+          await _service.dio.delete('$kBaseUrl/$kUserBaseUrl/$kMeUrl');
+
+      if (response.statusCode == 200) {
+        return {
+          'status': ResponseStatus.success,
+          'message': response.data['message'],
+          'data': response.data['data'],
+        };
+      }
+
+      return {
+        'status': ResponseStatus.failure,
+        'message': response.data['message'] ?? 'Unknown Error Occurred',
+      };
+    } on DioException catch (e) {
+      final responseData = e.response?.data;
+      final message = responseData is Map<String, dynamic>
+          ? responseData['message']?.toString()
+          : responseData?.toString();
+
+      return {
+        'status': ResponseStatus.failure,
+        'message': message ?? 'Unable to request account deletion',
+      };
+    }
+  }
 
   // Register with email
   Future<Map<String, dynamic>> registerWithEmail(
@@ -116,6 +176,34 @@ class ApiService {
     }
   }
 
+  // Apple auth
+  Future<Map<String, dynamic>> appleAuth(Map<String, dynamic> data) async {
+    try {
+      Response response = await _service.dio.post(
+        '$kBaseUrl/$kAppleAuthUrl',
+        data: data,
+      );
+
+      if (response.statusCode == 200) {
+        return {
+          'status': ResponseStatus.success,
+          'message': 'Logged in successfully',
+          'data': User.fromJson(response.data['data']),
+        };
+      } else {
+        return {
+          'status': ResponseStatus.failure,
+          'message': '${response.data['message']}, ${response.data['error']}'
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'status': ResponseStatus.failure,
+        'message': e.response?.data.toString(),
+      };
+    }
+  }
+
   // Verify otp
   Future<Map<String, dynamic>> verifyOtp(Map<String, dynamic> data) async {
     try {
@@ -143,16 +231,24 @@ class ApiService {
     }
   }
 
-  Future<void> registerDevice(Map<String, dynamic> data) async {
+  Future<void> registerDevice(Map<String, dynamic> data,
+      {CancelToken? cancelToken, bool backgroundSync = false}) async {
     try {
       await _service.dio.post(
         '$kBaseUrl/$kApiUrl/$kApiVersionUrl/$kDevicesUrl/$kRegisterUrl',
         data: data,
+        cancelToken: cancelToken,
+        options: backgroundSync
+            ? Options(extra: {DioService.backgroundDeviceRegistration: true})
+            : null,
       );
     } on DioException {
       rethrow;
     }
   }
+
+  Future<void> unregisterDevice(String token, {required String accessToken}) =>
+      _service.unregisterDevice(token, accessToken: accessToken);
 
   // Resend otp
   Future<Map<String, dynamic>> resendOtp(Map<String, dynamic> data) async {
@@ -415,6 +511,7 @@ class ApiService {
       }
       return [];
     } catch (e) {
+      if (isRetryableReadFailure(e)) rethrow;
       return [];
     }
   }
@@ -788,6 +885,7 @@ class ApiService {
       }
       return [];
     } catch (e) {
+      if (isRetryableReadFailure(e)) rethrow;
       return [];
     }
   }
@@ -812,6 +910,7 @@ class ApiService {
       }
       return [];
     } catch (e) {
+      if (isRetryableReadFailure(e)) rethrow;
       return [];
     }
   }
@@ -860,6 +959,7 @@ class ApiService {
       }
       return [];
     } catch (e) {
+      if (isRetryableReadFailure(e)) rethrow;
       return [];
     }
   }
@@ -890,25 +990,37 @@ class ApiService {
 
   // Get learn lessons
   Future<List<LearnLesson>> getLearnLessons(int id) async {
+    final rows = await _getModuleLessons(
+        '$kBaseUrl/api/$kApiVersionUrl/$kModulesUrl/$id/$kLessonsUrl');
+    return rows.map(LearnLesson.fromJson).toList();
+  }
+
+  Future<List<Map<String, dynamic>>> _getModuleLessons(String url) async {
+    final rows = <Map<String, dynamic>>[];
     try {
-      List<LearnLesson> lessons = [];
-
-      final Response response = await _service.dio
-          .get('$kBaseUrl/api/$kApiVersionUrl/$kModulesUrl/$id/$kLessonsUrl');
-
-      if (response.statusCode == 200) {
-        var data = response.data;
-        var decodedData = data['data']['lessons'] as List;
-        lessons = decodedData.map(
-          (e) {
-            return LearnLesson.fromJson(e);
-          },
-        ).toList();
-        return lessons;
+      while (true) {
+        final response = await _service.dio
+            .get(url, queryParameters: {'limit': 200, 'offset': rows.length});
+        if (response.statusCode != 200) {
+          throw StateError('Unable to fetch lessons');
+        }
+        final data = response.data['data'];
+        final page = (data['lessons'] as List?) ?? [];
+        rows.addAll(page.map((row) => Map<String, dynamic>.from(row)));
+        final total = (data['total_count'] as num?)?.toInt();
+        if (page.isEmpty ||
+            (total != null ? rows.length >= total : page.length < 200)) {
+          break;
+        }
       }
-      return [];
-    } catch (e) {
-      return [];
+      return rows;
+    } on DioException catch (error) {
+      // A removed/hidden module is authoritative; network/server errors are not.
+      if (error.response?.statusCode == 403 ||
+          error.response?.statusCode == 404) {
+        return [];
+      }
+      rethrow;
     }
   }
 
@@ -992,6 +1104,7 @@ class ApiService {
       }
       return [];
     } catch (e) {
+      if (isRetryableReadFailure(e)) rethrow;
       return [];
     }
   }
@@ -1002,6 +1115,7 @@ class ApiService {
     try {
       Response response = await _service.dio.post(
         '$kBaseUrl/$kApiUrl/$kApiVersionUrl/$kProgressUrl/$kPracticesUrl/$id/$kCompleteUrl',
+        data: data,
       );
 
       if (response.statusCode == 200) {
@@ -1042,6 +1156,7 @@ class ApiService {
       }
       return [];
     } catch (e) {
+      if (isRetryableReadFailure(e)) rethrow;
       return [];
     }
   }
@@ -1070,6 +1185,12 @@ class ApiService {
       return {
         'status': ResponseStatus.failure,
         'message': e.response?.data.toString(),
+        'payment_outcome_unknown': _paymentOutcomeUnknown(e),
+      };
+    } catch (_) {
+      return {
+        'status': ResponseStatus.failure,
+        'payment_outcome_unknown': true,
       };
     }
   }
@@ -1098,7 +1219,32 @@ class ApiService {
       return {
         'status': ResponseStatus.failure,
         'message': e.response?.data.toString(),
+        'payment_outcome_unknown': _paymentOutcomeUnknown(e),
       };
+    } catch (_) {
+      return {
+        'status': ResponseStatus.failure,
+        'payment_outcome_unknown': true,
+      };
+    }
+  }
+
+  // A lost response or server error does not prove that no payment was created.
+  bool _paymentOutcomeUnknown(DioException error) {
+    final statusCode = error.response?.statusCode;
+    return statusCode == null || statusCode >= 500 || statusCode == 408;
+  }
+
+  Future<String?> getCheckoutPaymentStatus(String sessionId) async {
+    try {
+      final response = await _service.dio.get(
+        '$kBaseUrl/$kApiUrl/$kApiVersionUrl/$kPaymentsUrl/'
+        '$kVerifySubscriptionUrl/${Uri.encodeComponent(sessionId)}',
+      );
+      final status = response.data['data']['status'];
+      return status is String ? status.toUpperCase() : null;
+    } catch (_) {
+      return null;
     }
   }
 
@@ -1147,6 +1293,7 @@ class ApiService {
       }
       return [];
     } catch (e) {
+      if (isRetryableReadFailure(e)) rethrow;
       return [];
     }
   }
@@ -1171,6 +1318,7 @@ class ApiService {
       }
       return [];
     } catch (e) {
+      if (isRetryableReadFailure(e)) rethrow;
       return [];
     }
   }
@@ -1195,6 +1343,7 @@ class ApiService {
       }
       return [];
     } catch (e) {
+      if (isRetryableReadFailure(e)) rethrow;
       return [];
     }
   }
@@ -1219,32 +1368,16 @@ class ApiService {
       }
       return [];
     } catch (e) {
+      if (isRetryableReadFailure(e)) rethrow;
       return [];
     }
   }
 
   // Get course lessons
   Future<List<CourseLesson>> getCourseLessons(int id) async {
-    try {
-      List<CourseLesson> lessons = [];
-
-      final Response response = await _service.dio.get(
-          '$kBaseUrl/$kApiUrl/$kApiVersionUrl/$kExamPrepUrl/$kModulesUrl/$id/$kLessonsUrl');
-
-      if (response.statusCode == 200) {
-        var data = response.data;
-        var decodedData = data['data']['lessons'] as List;
-        lessons = decodedData.map(
-          (e) {
-            return CourseLesson.fromJson(e);
-          },
-        ).toList();
-        return lessons;
-      }
-      return [];
-    } catch (e) {
-      return [];
-    }
+    final rows = await _getModuleLessons(
+        '$kBaseUrl/$kApiUrl/$kApiVersionUrl/$kExamPrepUrl/$kModulesUrl/$id/$kLessonsUrl');
+    return rows.map(CourseLesson.fromJson).toList();
   }
 
   // Course catalog practices
@@ -1411,6 +1544,7 @@ class ApiService {
       }
       return [];
     } catch (e) {
+      if (isRetryableReadFailure(e)) rethrow;
       return [];
     }
   }
@@ -1440,35 +1574,120 @@ class ApiService {
     }
   }
 
+  Future<String> addContactPhone(String phone,
+      {CancelToken? cancelToken}) async {
+    final response = await _service.dio.patch(
+        '$kBaseUrl/api/v1/user/contact-phone',
+        data: {'phone_number': phone},
+        cancelToken: cancelToken);
+    final body = response.data;
+    final details = body is Map ? body['data'] : null;
+    final saved = details is Map ? details['phone_number'] : null;
+    if (response.statusCode != 200 ||
+        saved is! String ||
+        saved.trim().isEmpty) {
+      throw StateError('Could not save contact phone');
+    }
+    return saved;
+  }
+
+  Future<Map<String, dynamic>> getCheckoutPhone(
+      {CancelToken? cancelToken}) async {
+    final response = await _service.dio
+        .get('$kBaseUrl/api/v1/user/checkout-phone', cancelToken: cancelToken);
+    final body = response.data;
+    final data = body is Map ? body['data'] : null;
+    if (response.statusCode != 200 ||
+        data is! Map ||
+        data['verified'] is! bool ||
+        (data['has_phone'] != null && data['has_phone'] is! bool) ||
+        data['phone_number'] is! String) {
+      throw StateError('Could not check verified contact');
+    }
+    return Map<String, dynamic>.from(data);
+  }
+
+  Future<void> sendCheckoutPhoneCode(String phone,
+      {CancelToken? cancelToken}) async {
+    final response = await _service.dio.post(
+        '$kBaseUrl/api/v1/user/checkout-phone/otp',
+        data: {'phone_number': phone},
+        cancelToken: cancelToken);
+    if (response.statusCode != 200) {
+      throw StateError('Could not request verification');
+    }
+  }
+
+  Future<String> verifyCheckoutPhone(String phone, String code,
+      {CancelToken? cancelToken}) async {
+    final response = await _service.dio.post(
+        '$kBaseUrl/api/v1/user/checkout-phone/verify',
+        data: {'phone_number': phone, 'otp': code},
+        cancelToken: cancelToken);
+    final body = response.data;
+    final data = body is Map ? body['data'] : null;
+    if (response.statusCode != 200 ||
+        data is! Map ||
+        data['verified'] != true ||
+        data['phone_number'] != phone) {
+      throw StateError('Could not verify contact');
+    }
+    return phone;
+  }
+
+  // Request delivery once; never automatically retry a checkout-link send.
+  Future<Map<String, dynamic>> iosCheckout(Map<String, dynamic> data,
+      {CancelToken? cancelToken}) async {
+    try {
+      final response = await _service.dio.post(
+        '$kBaseUrl/$kApiUrl/$kApiVersionUrl/$kSubscriptionsUrl/$kIosCheckout',
+        data: {...data, 'delivery': 'verified_sms'},
+        cancelToken: cancelToken,
+      );
+      if (response.statusCode == 200 &&
+          response.data is Map &&
+          response.data['data'] is Map &&
+          response.data['data']?['channel'] == 'sms') {
+        return {
+          'status': ResponseStatus.success,
+          'channel': response.data['data']['channel'],
+        };
+      }
+      return {'status': ResponseStatus.failure};
+    } on DioException catch (error) {
+      return {
+        'status': ResponseStatus.failure,
+        'statusCode': error.response?.statusCode,
+      };
+    }
+  }
+
   // Verify referral code
   Future<Map<String, dynamic>> verifyReferralCode(String code) async {
     try {
       final cleanCode = code.trim().toUpperCase();
-      Response response =
+      final response =
           await _service.dio.get('$kBaseUrl/$kReferralVerifyUrl/$cleanCode');
-
       if (response.statusCode == 200 && response.data != null) {
-        final resData = response.data['data'] as Map<String, dynamic>?;
         return {
           'status': ResponseStatus.success,
           'message': response.data['message'] ?? 'Code verified',
-          'data': resData,
+          'data': response.data['data'] as Map<String, dynamic>?,
         };
       }
       return {
         'status': ResponseStatus.failure,
         'message': response.data?['message'] ?? 'Invalid referral code',
       };
-    } on DioException catch (e) {
-      String msg = 'Invalid referral code';
-      if (e.response?.data is Map && e.response?.data['message'] != null) {
-        msg = e.response?.data['message'];
-      }
+    } on DioException catch (error) {
+      final data = error.response?.data;
       return {
         'status': ResponseStatus.failure,
-        'message': msg,
+        'message': data is Map && data['message'] != null
+            ? data['message']
+            : 'Invalid referral code',
       };
-    } catch (e) {
+    } catch (_) {
       return {
         'status': ResponseStatus.failure,
         'message': 'Unable to verify referral code',
@@ -1480,11 +1699,10 @@ class ApiService {
   Future<Map<String, dynamic>> attributeReferral(
       Map<String, dynamic> data) async {
     try {
-      Response response = await _service.dio.post(
+      final response = await _service.dio.post(
         '$kBaseUrl/$kReferralAttributeUrl',
         data: data,
       );
-
       if (response.statusCode == 200 || response.statusCode == 201) {
         return {
           'status': ResponseStatus.success,
@@ -1496,42 +1714,18 @@ class ApiService {
         'status': ResponseStatus.failure,
         'message': response.data?['message'] ?? 'Attribution failed',
       };
-    } on DioException catch (e) {
-      String msg = 'Attribution failed';
-      if (e.response?.data is Map && e.response?.data['message'] != null) {
-        msg = e.response?.data['message'];
-      }
+    } on DioException catch (error) {
+      final data = error.response?.data;
       return {
         'status': ResponseStatus.failure,
-        'message': msg,
+        'message': data is Map && data['message'] != null
+            ? data['message']
+            : 'Attribution failed',
       };
-    } catch (e) {
+    } catch (_) {
       return {
         'status': ResponseStatus.failure,
         'message': 'Attribution error',
-      };
-    }
-  }
-
-  // iOS Checkout
-  Future<Map<String, dynamic>> iosCheckout(Map<String, dynamic> data) async {
-    try {
-      Response response = await _service.dio
-          .post('$kBaseUrl/$kApiUrl/$kApiVersionUrl/$kSubscriptionsUrl/$kIosCheckout', data: data);
-
-      if (response.statusCode == 201) {
-        return {
-          'status': ResponseStatus.success,
-        };
-      } else {
-        return {
-          'status': ResponseStatus.failure,
-        };
-      }
-    } on DioException catch (e) {
-      return {
-        'status': ResponseStatus.failure,
-        'message': e.response?.data.toString(),
       };
     }
   }
@@ -1640,6 +1834,9 @@ class ApiService {
     required int dayNumber,
     required String stage,
     required bool isReplay,
+    String? replayKind,
+    int? talkLinesConfirmed,
+    int? talkLinesTotal,
   }) async {
     await _service.dio.post(
       '$kBaseUrl/$kApiUrl/$kApiVersionUrl/daily-lessons/events',
@@ -1648,6 +1845,11 @@ class ApiService {
         'day_number': dayNumber,
         'stage': stage,
         'is_replay': isReplay,
+        if (replayKind != null && replayKind.isNotEmpty)
+          'replay_kind': replayKind,
+        if (talkLinesConfirmed != null)
+          'talk_lines_confirmed': talkLinesConfirmed,
+        if (talkLinesTotal != null) 'talk_lines_total': talkLinesTotal,
       },
     );
   }
@@ -1658,6 +1860,7 @@ class ApiService {
     required int questionIndex,
     required String questionType,
     required bool isCorrect,
+    String? itemText,
   }) async {
     await _service.dio.post(
       '$kBaseUrl/$kApiUrl/$kApiVersionUrl/daily-lessons/attempts',
@@ -1667,6 +1870,7 @@ class ApiService {
         'question_index': questionIndex,
         'question_type': questionType,
         'is_correct': isCorrect,
+        if (itemText != null && itemText.isNotEmpty) 'item_text': itemText,
       },
     );
   }

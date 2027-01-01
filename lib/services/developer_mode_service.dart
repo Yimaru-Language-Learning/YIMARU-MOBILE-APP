@@ -24,10 +24,14 @@ class DeveloperModeService with ListenableServiceMixin {
 
   Stream<bool> get statusStream => _statusController.stream;
 
-  bool get developerModeEnabled => kDebugMode ? false : _developerModeEnabled.value;
+  bool get developerModeEnabled =>
+      kDebugMode ? false : _developerModeEnabled.value;
 
   void _init() {
     listenToReactiveValues([_developerModeEnabled]);
+    // Allow development on devices with Developer Options enabled.
+    if (kDebugMode) return;
+
     _check();
     _pollTimer = Timer.periodic(_pollInterval, (_) => _check());
 
@@ -44,7 +48,6 @@ class DeveloperModeService with ListenableServiceMixin {
   Future<void> _check() async {
     if (_isDisposed) return;
     if (kDebugMode) {
-      // Allow engineers to test and debug on their devices without being blocked
       _developerModeEnabled.value = false;
       return;
     }

@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/retryable_content.dart';
 import 'package:stacked/stacked.dart';
 import 'package:yimaru_app/models/learn_course.dart';
 
@@ -26,6 +27,7 @@ class LearnCourseView extends StackedView<LearnCourseViewModel> {
     if (viewModel.user?.learn ?? false) {
       if (course.access?.isCompleted ?? false) {
         await viewModel.navigateToLearnPractice(
+            context: context,
             id: course.id ?? 0, level: course.name ?? '');
       } else {
         if (course.access?.isAccessible ?? false) {
@@ -42,6 +44,7 @@ class LearnCourseView extends StackedView<LearnCourseViewModel> {
       }
     } else {
       await viewModel.navigateToLearnPractice(
+          context: context,
           id: course.id ?? 0, level: course.name ?? '');
     }
   }
@@ -186,9 +189,13 @@ class LearnCourseView extends StackedView<LearnCourseViewModel> {
   Widget _buildCoursesSection(
           {required BuildContext context,
           required LearnCourseViewModel viewModel}) =>
-      viewModel.busy(StateObjects.learnCourses)
-          ? _buildProgressIndicator()
-          : _buildListView(context: context, viewModel: viewModel);
+      RetryableContent(
+        isLoading: viewModel.busy(StateObjects.learnCourses),
+        hasError: viewModel.hasErrorForKey(StateObjects.learnCourses),
+        onRetry: () => viewModel.getLearnCourses(id),
+        loading: _buildProgressIndicator(),
+        builder: () => _buildListView(context: context, viewModel: viewModel),
+      );
 
   Widget _buildProgressIndicator() => const Padding(
         padding: EdgeInsets.symmetric(vertical: 60),
@@ -213,6 +220,7 @@ class LearnCourseView extends StackedView<LearnCourseViewModel> {
               viewModel: viewModel,
               course: viewModel.courses[index]),
           onViewTap: () async => await viewModel.navigateToLearnModule(
+              context: context,
               first: first && index == 0, course: viewModel.courses[index]),
         ),
       );

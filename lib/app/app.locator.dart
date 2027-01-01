@@ -1,5 +1,4 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// dart format width=80
 
 // **************************************************************************
 // StackedLocatorGenerator
@@ -15,6 +14,7 @@ import 'package:stacked_shared/stacked_shared.dart';
 import '../services/ads_service.dart';
 import '../services/daily_lesson_service.dart';
 import '../services/api_service.dart';
+import '../services/apple_auth_service.dart';
 import '../services/audio_player_service.dart';
 import '../services/authentication_service.dart';
 import '../services/cache_image_service.dart';
@@ -27,12 +27,15 @@ import '../services/image_picker_service.dart';
 import '../services/in_app_notification_service.dart';
 import '../services/in_app_update_service.dart';
 import '../services/learn_service.dart';
+import '../services/lesson_realtime_service.dart';
 import '../services/localization_service.dart';
 import '../services/onboarding_service.dart';
 import '../services/permission_handler_service.dart';
 import '../services/phone_caller_service.dart';
+import '../services/premium_purchase_service.dart';
 import '../services/push_notification_service.dart';
 import '../services/referral_service.dart';
+import '../services/reminder_activity_service.dart';
 import '../services/secure_storage_service.dart';
 import '../services/smart_auth_service.dart';
 import '../services/status_checker_service.dart';
@@ -42,8 +45,10 @@ import '../services/voice_recorder_service.dart';
 
 final locator = StackedLocator.instance;
 
-Future<void> setupLocator(
-    {String? environment, EnvironmentFilter? environmentFilter}) async {
+Future<void> setupLocator({
+  String? environment,
+  EnvironmentFilter? environmentFilter,
+}) async {
 // Register environments
   locator.registerEnvironment(
       environment: environment, environmentFilter: environmentFilter);
@@ -70,8 +75,12 @@ Future<void> setupLocator(
   locator.registerLazySingleton(() => UrlLauncherService());
   locator.registerLazySingleton(() => PhoneCallerService());
   locator.registerLazySingleton(() => LearnService());
+  locator.registerLazySingleton(() => LessonRealtimeService());
+  locator.registerLazySingleton(() => ReminderActivityService());
+  locator.registerLazySingleton(() => PremiumPurchaseService());
   locator.registerLazySingleton(() => LocalizationService());
   locator.registerLazySingleton(() => OnboardingService());
+  locator.registerLazySingleton(() => AppleAuthService());
   locator.registerLazySingleton(() => InAppNotificationService());
   locator.registerLazySingleton(() => PushNotificationService());
   locator.registerLazySingleton(() => CacheImageService());

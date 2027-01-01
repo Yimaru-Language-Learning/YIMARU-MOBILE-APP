@@ -1,3 +1,5 @@
+import 'dart:developer';
+import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:stacked_services/stacked_services.dart';
@@ -18,6 +20,8 @@ class InAppUpdateService {
   final _statusCheckerService = locator<StatusCheckerService>();
 
   Future<void> checkForUpdate() async {
+    if (!Platform.isAndroid) return;
+
     try {
       final String? deviceVersion = await _statusCheckerService.getAppVersion();
       final remoteVersion = await InAppUpdate.checkForUpdate();
@@ -43,6 +47,8 @@ class InAppUpdateService {
           }
         }
       }
+    } on MissingPluginException {
+      // The in_app_update plugin is Android-only.
     } on PlatformException {
       // Handle specific error code for better user experience and potentially different error messages for each issue
     }

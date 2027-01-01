@@ -19,7 +19,7 @@ class DuolingoSpeakingPractice2Question
   const DuolingoSpeakingPractice2Question({super.key});
 
   Future<void> _next(CoursePracticeViewModel viewModel) async {
-    FocusManager.instance.primaryFocus?.unfocus();
+   FocusManager.instance.primaryFocus?.unfocus();
     await viewModel.startRecording();
     viewModel.setCountdown(viewModel.questions[viewModel.currentQuestion]
         .dynamicPayload?.response?.first.value['seconds']);

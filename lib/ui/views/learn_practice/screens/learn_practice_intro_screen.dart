@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:stacked/stacked.dart';
@@ -36,33 +34,8 @@ class LearnPracticeIntroScreen extends ViewModelWidget<LearnPracticeViewModel> {
     if (viewModel.user?.learn ?? false) {
       viewModel.goTo(1);
     } else {
-      if (Platform.isIOS) {
-        Map<String, dynamic> data = {'category': 'IELTS'};
-        if (viewModel.user?.phoneNumber != null) {
-          await viewModel.showPurchaseDialog();
-        } else {
-          await _showDialog(context: context, viewModel: viewModel);
-        }
-        await viewModel.iosCheckout(data);
-      } else {
-        await viewModel.navigateToLearnSubscription();
-      }
+      await viewModel.navigateToLearnSubscription(context: context);
     }
-  }
-
-  Future<void> _showDialog({
-    required BuildContext context,
-    required LearnPracticeViewModel viewModel,
-  }) async {
-    if (!context.mounted) return;
-    await showDialog(
-      context: context,
-      builder: (context) => ViewModelBuilder<LearnPracticeViewModel>.reactive(
-        viewModelBuilder: () => viewModel,
-        disposeViewModel: false,
-        builder: (context, model, child) => Container(), // Handled internally
-      ),
-    );
   }
 
   Future<void> _cancel(LearnPracticeViewModel viewModel) async {
