@@ -151,7 +151,12 @@ class _PreviousLessonsPageState extends State<PreviousLessonsPage> {
       child: GestureDetector(
         onTap: () => Navigator.of(context).push(MaterialPageRoute(
             // earlier days and today's again are replays: finishing them never changes progress
-            builder: (_) => DailyLessonPage(course: widget.course, day: d, replay: done))),
+            builder: (_) => DailyLessonPage(
+                  course: widget.course,
+                  day: d,
+                  replay: done,
+                  replayKind: done ? (isToday ? 'same_day' : 'earlier_day') : null,
+                ))),
         child: row,
       ),
     );

@@ -16,7 +16,9 @@ class DailyLessonPage extends StatefulWidget {
   final Day day;
   /// true when an earlier day (or today's again) is opened: the intro says progress stays the same
   final bool replay;
-  const DailyLessonPage({super.key, required this.course, required this.day, this.replay = false});
+  /// 'same_day' when repeating today's lesson, 'earlier_day' when opening a past day
+  final String? replayKind;
+  const DailyLessonPage({super.key, required this.course, required this.day, this.replay = false, this.replayKind});
 
   @override
   State<DailyLessonPage> createState() => _DailyLessonPageState();
@@ -31,7 +33,13 @@ class _DailyLessonPageState extends State<DailyLessonPage> {
     super.initState();
     audio.init().then((_) {
       if (!mounted) return;
-      setState(() => c = LessonController(course: widget.course, day: widget.day, audio: audio));
+      setState(() => c = LessonController(
+            course: widget.course,
+            day: widget.day,
+            audio: audio,
+            isReplay: widget.replay,
+            replayKind: widget.replayKind,
+          ));
     });
   }
 
@@ -119,7 +127,7 @@ class _DailyLessonPageState extends State<DailyLessonPage> {
       case LessonStep.mountain:
         return MountainView(
             course: c.course, day: c.day.day, justClimbed: true, onBack: () => Navigator.of(context).pop(), onRepeat: () {
-          Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => DailyLessonPage(course: c.course, day: c.day, replay: true)));
+          Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => DailyLessonPage(course: c.course, day: c.day, replay: true, replayKind: 'same_day')));
         });
     }
   }
@@ -1348,7 +1356,7 @@ class _Done extends StatelessWidget {
         foot: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           YButton('See your mountain', icon: Icons.landscape_rounded, onTap: c.showMountain),
           TextButton.icon(
-            onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => DailyLessonPage(course: c.course, day: c.day, replay: true))),
+            onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => DailyLessonPage(course: c.course, day: c.day, replay: true, replayKind: 'same_day'))),
             icon: const Icon(Icons.replay_rounded, color: Y.purple, size: 18),
             label: Text(c.course.text.get('repeat').en, style: const TextStyle(fontFamily: Y.en, fontWeight: FontWeight.w900, color: Y.purple, fontSize: 15)),
           ),
